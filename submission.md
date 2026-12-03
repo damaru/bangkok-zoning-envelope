@@ -151,7 +151,6 @@ Most complete end-to-end project: https://trulience.com/gallery
 
 - GitHub: https://github.com/damaru
 - email: damaru@gmail.com
-- phone: +91 [phone removed]
 
 ---
 
