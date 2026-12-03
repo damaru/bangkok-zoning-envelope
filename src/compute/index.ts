@@ -43,6 +43,7 @@ function typeRows(tid: BuildingTypeId, d: Design, plotArea: number): ChecklistRo
 
 const emptyResult = (notes: string[], rows: ChecklistRow[] = []): Result => ({
   envelopes: { low: null, mid: null, highrise: null },
+  edgeSetbacks: [], edgeSetbackTier: 'low',
   heightCap: null, sizeClass: null, plotArea: 0, frontageLength: 0, designs: [], checklist: rows, notes,
 });
 
@@ -82,8 +83,10 @@ export function compute(input: Input, r0: RulesFile): Result {
 
   // envelopes per tier
   const envelopes = {} as Record<Tier, ReturnType<typeof buildEnvelope>>;
+  let edgeSetbacks: Result['edgeSetbacks'] = [];
   for (const t of TIERS) {
     const d = classes.map((c, i) => setbackFor(c, t, openings[i], r, W));
+    if (t === 'low') edgeSetbacks = d.map((setback, i) => ({ edgeId: norm.edgeIds[i], cls: classes[i], setback, openings: openings[i] }));
     envelopes[t] = buildEnvelope(norm.ring, d);
   }
   if (r.roadSetbackMr55 && r.roadUnder6 && W < 6) {
@@ -117,7 +120,7 @@ export function compute(input: Input, r0: RulesFile): Result {
     return { ...emptyResult([...notes, `Road width ${W} m is below the minimum ${r.minRoadWidthToBuild} m`], [
       { ruleId: 'road-width', label: 'Minimum road width', result: 'fail',
         numbers: `${W} m vs ${r.minRoadWidthToBuild} m`, baseline: 'property_line', sourceId: 'MOCK' },
-    ]), heightCap: hCap, sizeClass: null, envelopes: envelopes as Result['envelopes'], plotArea, frontageLength };
+    ]), heightCap: hCap, sizeClass: null, envelopes: envelopes as Result['envelopes'], edgeSetbacks, edgeSetbackTier: 'low', plotArea, frontageLength };
   }
 
   const capFn = (d: Design) => capDesign(d, { maxGfa: Math.min(designGfaCap(d.groundFootprint, plotArea, r, on('far'), on('osr')), on('size') ? sc?.maxGfa ?? Infinity : Infinity) });
@@ -142,5 +145,5 @@ export function compute(input: Input, r0: RulesFile): Result {
       numbers: `frontage ${acc.frontage.toFixed(1)} m vs ${acc.minFrontage} m; road ${acc.width} m vs ${acc.minWidth} m: ${word} (rule unverified)`,
       baseline: 'property_line', sourceId: 'MR33' });
   }
-  return { envelopes: envelopes as Result['envelopes'], footprints: built.footprints, heightCap: hCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
+  return { envelopes: envelopes as Result['envelopes'], edgeSetbacks, edgeSetbackTier: 'low', footprints: built.footprints, heightCap: hCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
 }

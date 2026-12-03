@@ -68,6 +68,8 @@ export interface Footprints {
 /** Engine output: envelopes per tier, height cap, size class, designs, checklist and notes. */
 export interface Result {
   envelopes: Record<Tier, EnvelopeGeometry>;
+  edgeSetbacks: { edgeId: string; cls: string; setback: number; openings: boolean }[]; // one per plot edge: d_i used for the envelope
+  edgeSetbackTier: Tier; // tier whose setbacks are in edgeSetbacks (always 'low', the tier the envelope is built on)
   footprints?: Footprints; // per design: the fitted footprint the design sits on (and its tower inset)
   heightCap: number | null; // metres; null = no height cap
   sizeClass: string | null;

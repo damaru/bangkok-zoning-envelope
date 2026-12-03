@@ -396,19 +396,27 @@ function buildingType(): string {
   return document.querySelector<HTMLSelectElement>('#btype')?.value ?? 'condo';
 }
 
-// Setback rows for the selected design's band, from the engine setbackFor with the rules R.
+// Setback rows from the engine's per-edge distances (res.edgeSetbacks, the tier the envelope is built on).
+// Road: no openings extra (MR55 ignores openings). Side/rear: openings included only where the engine applied them.
+function setbackPairs(res: Result): [string, string, string][] {
+  const road = res.edgeSetbacks.filter((e) => e.cls === 'road');
+  const sr = res.edgeSetbacks.filter((e) => e.cls === 'side' || e.cls === 'rear');
+  const rows: [string, string, string][] = [];
+  if (road.length) {
+    const d = [...new Set(road.map((e) => `${e.setback.toFixed(1)} m`))].join(' / ');
+    rows.push(['Road setback', 'roadSetbackMr55', `${d} · no openings extra`]);
+  }
+  if (sr.length) {
+    const d = [...new Set(sr.map((e) => `${e.cls} ${e.setback.toFixed(1)} m · ${e.openings ? 'openings included' : 'no openings extra'}`))].join(' · ');
+    rows.push(['Side / rear setbacks', 'setbackBase.side', d]);
+  }
+  return rows;
+}
+
 // Always unverified; the title tooltip shows the rules-file clause for the source.
 function setbackRows(res: Result): string {
-  const cur = res.designs.find((d) => d.id === selId) ?? res.designs[0];
-  const band: Tier = cur ? cur.band : 'low';
-  const W = Number(rowInput.value) || 0;
-  const extra = `+${R.openingsExtra.toFixed(1)} m openings`;
-  const items: [string, string, number][] = [
-    ['Road setback', 'roadSetbackMr55', setbackFor('road', band, false, R, W)],
-    ['Side / rear setbacks', 'setbackBase.side', setbackFor('side', band, false, R, W)],
-  ];
-  return items.map(([lbl, key, v]) =>
-    `<tr><td title="${VER[key]?.clause ?? NOT_VERIFIED}">${lbl}</td><td class="unverified">unverified</td><td>${v.toFixed(1)} m · ${extra}</td></tr>`).join('');
+  return setbackPairs(res).map(([lbl, key, txt]) =>
+    `<tr><td title="${VER[key]?.clause ?? NOT_VERIFIED}">${lbl}</td><td class="unverified">unverified</td><td>${txt}</td></tr>`).join('');
 }
 
 function render() {
@@ -544,11 +552,7 @@ function buildReport(res: Result) {
   const edges = roadIdxs().map((i) => `Edge ${i + 1}`).join(', ') || 'none ticked';
   const verts = metricRing()?.length ?? corners.length;
   const checkRows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) => [r.label ?? r.ruleId, r.result, r.numbers]);
-  const setbacks: [string, string, number][] = [
-    ['Road setback', 'roadSetbackMr55', setbackFor('road', band, false, R, W)],
-    ['Side / rear setbacks', 'setbackBase.side', setbackFor('side', band, false, R, W)],
-  ];
-  checkRows.push(...setbacks.map(([lbl, key, v]) => [lbl, 'unverified', `${v.toFixed(1)} m · +${R.openingsExtra.toFixed(1)} m openings (${VER[key]?.clause ?? NOT_VERIFIED})`]));
+  checkRows.push(...setbackPairs(res).map(([lbl, key, txt]) => [lbl, 'unverified', `${txt} (${VER[key]?.clause ?? NOT_VERIFIED})`]));
   const designRows = res.designs.map((d) => [d.id, String(d.floors), `${d.totalGfa.toFixed(0)} m²`, `${(d.coverage * 100).toFixed(0)}%`]);
   const floorRows = cur ? cur.perFloorArea.map((a, i) => [String(i + 1), a.toFixed(1)]) : [];
   const btype = $('btype') as HTMLSelectElement;
