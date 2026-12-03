@@ -12,6 +12,11 @@
   "far": 3,
   "osr": 0.1,
   "openSpaceMinShare": 0.3,
+  "openSpaceBasis": {
+    "low": "largestFloor",
+    "mid": "largestFloor",
+    "highrise": "plot"
+  },
   "floorHeight": 3.2,
   "podiumFloors": 3,
   "towerInset": 3,
@@ -72,6 +77,11 @@
     "bands.mid": {
       "status": "verified",
       "clause": "MR55 ข้อ ๕๐ (2 m up to 9 m, 3 m from 9 m)"
+    },
+    "openSpaceBasis": {
+      "status": "unverified",
+      "clause": "MR55 ข้อ ๓๓ (๑) 30% of largest floor (non-highrise); MR33 ข้อ ๖ (๑) 30% of land for high-rise",
+      "note": "clause read in research notes only (MR55 ข้อ ๓๓ (๑); MR33 ข้อ ๖ (๑)); confirm against the primary Gazette text before treating as verified"
     },
     "bands.inclusive": {
       "status": "unverified",

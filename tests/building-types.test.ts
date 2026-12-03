@@ -30,16 +30,19 @@ describe('building types', () => {
   // R2 fix (openingsExtra = 0): side/rear setbacks drop from 4 m to 3 m on the mid band, so the
   // footprint grows from 42 x 45 = 1890 m2 to 44 x 46 = 2024 m2. OSR (open space >= 0.1 x GFA) then
   // caps GFA at 4760 m2, so condo fits 2 floors (2 x 2024 = 4048 m2), not 3.
-  // E1 fix (band-after-cap.test.ts): the 2-floor result is 6.4 m, which is low, not mid. The design is
-  // rebuilt on the low envelope (2162 m2). Its OSR cap is then 2500 - 2162 = 338 m2 open space, so
-  // GFA <= 3380 m2 and 2 floors (4324 m2) no longer fit: only 1 floor. Expectation changed from 2 floors / 4048 m2.
-  it('condo values after the R2 openings fix and E1 re-banding: height cap 22 m, two designs of 1 floor on the low envelope', () => {
+  // E1 fix (band-after-cap.test.ts): the 2-floor result is 6.4 m, which is low, not mid.
+  // R3 fix (open-space-basis.test.ts): the footprint is capped so the largest floor keeps 30 % open space
+  // (MR55 ข้อ ๓๓): footprint <= 2500 / 1.3 = 1923 m2, not the full 2162 m2 envelope. With that footprint,
+  // 3 floors (5769 m2, 9.6 m, mid) meet OSR (open 577 m2 >= 0.1 x 5769). Expectation changed from
+  // 1 floor / low / 2162 m2 to 3 floors / mid / 5769 m2.
+  it('condo values after the R2 openings fix, E1 re-banding and R3 footprint cap: height cap 22 m, two designs of 3 floors on the mid envelope', () => {
     expect(condo.heightCap).toBe(22);
     expect(condo.designs.map((d) => d.id)).toEqual(['slab-midrise', 'tower-on-podium']);
     for (const d of condo.designs) {
-      expect(d.floors).toBe(1);
-      expect(d.band).toBe('low');
-      expect(d.totalGfa).toBeCloseTo(2162, 6);
+      expect(d.floors).toBe(3);
+      expect(d.band).toBe('mid');
+      expect(d.groundFootprint).toBeCloseTo(2500 / 1.3, 0);
+      expect(d.totalGfa).toBeCloseTo(3 * 2500 / 1.3, 0);
     }
   });
 
