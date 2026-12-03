@@ -323,7 +323,7 @@ function metricRing(): Pt[] | null {
   });
 }
 
-function widthSource(): 'osm' | 'user' {
+function widthSource(): 'user' {
   return 'user';
 }
 
@@ -366,7 +366,6 @@ function updatePlotInfo(metric: Pt[] | null, res: Result | null) {
   ].join('');
   const roadIdx = roadIdxs();
   rm.innerHTML = [
-    widthSource() === 'osm' ? '<div>OSM width tag = carriageway only, overridden by user</div>' : '',
     roadIdx.length === 0
       ? statusRow('No public road edge ticked: tick the plot edge(s) that face the road', false)
       : statusRow(res ? `Public road · Frontage (derived): ${res.frontageLength.toFixed(1)} m` : 'Public road', true),
@@ -438,7 +437,6 @@ function render() {
     $('status').textContent = !input
       ? (corners.length ? `Corners: ${corners.length} (need at least 3)` : 'Draw a plot or load the demo.')
       : 'Outside supported zone: no result.';
-    if (!input) $('live').textContent = '';
     $('live').textContent = '';
     syncExport();
     return;
@@ -455,7 +453,7 @@ function render() {
   $('live').textContent = `Live: recomputed in ${ms.toFixed(1)} ms · no reload`;
   updatePlotInfo(metric, res);
   drawOverlays(res);
-  $('status').textContent = `Plot area ${(res.checklist.length ? '' : '')}${res.sizeClass ? `class ${res.sizeClass}` : 'no size class'}; height cap ${res.heightCap === null ? 'none' : res.heightCap.toFixed(1) + ' m'}`;
+  $('status').textContent = `Plot area ${res.sizeClass ? `class ${res.sizeClass}` : 'no size class'}; height cap ${res.heightCap === null ? 'none' : res.heightCap.toFixed(1) + ' m'}`;
   renderResults(res);
   renderDesigns(res);
   syncExport();
@@ -693,7 +691,7 @@ async function selectBuildingAtPlace(name: string) {
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
   ];
-  let data: { elements: { geometry: { lat: number; lon: number }[] }[] } | null = null;
+  let data: { elements: { id: number; geometry: { lat: number; lon: number }[] }[] } | null = null;
   for (const url of mirrors) {
     status.textContent = `Fetching buildings from ${new URL(url).host}...`;
     try {
@@ -718,6 +716,7 @@ async function selectBuildingAtPlace(name: string) {
   setRoadPlaceholder();
   drawPlot();
   render();
+  status.textContent = `Selected OSM building way ${way.id} as the plot (footprint, not the land parcel; check the parcel boundary).`;
 }
 
 $('findPlace').addEventListener('click', () => {
