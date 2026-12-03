@@ -25,8 +25,8 @@ Try it:
 
 - repo [https://github.com/damaru/bangkok-zoning-envelope](https://github.com/damaru/bangkok-zoning-envelope)
 - Start with [`docs/architecture.md`](docs/architecture.md).
-- Spec, plan and decisions: [`docs/specs/`](docs/specs/), [`docs/plans/`](docs/plans/), [`docs/decisions.md`](docs/decisions.md).
-- Rule sources: [`research-docs/`](research-docs/) and [`docs/data/SOURCES.md`](docs/data/SOURCES.md).
+- Spec: [`docs/specs/bangkok-zoning-envelope.md`](docs/specs/bangkok-zoning-envelope.md). Plan: [`docs/plans/bangkok-zoning-envelope.md`](docs/plans/bangkok-zoning-envelope.md). Decisions: [`docs/decisions.md`](docs/decisions.md).
+- Rule sources: [`research-docs/bangkok-zoning-data-findings.md`](research-docs/bangkok-zoning-data-findings.md) (verified clauses and open items), [`research-docs/bangkok-zoning-domain.md`](research-docs/bangkok-zoning-domain.md) (first research pass, no verified numbers), and [`docs/data/SOURCES.md`](docs/data/SOURCES.md) (data licences).
 
 ---
 
