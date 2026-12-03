@@ -63,18 +63,7 @@ These rules depend on each other. Setbacks depend on height, the allowed height 
 
 ### (d) What's still wrong, and what I'd do next
 
-**TODO(candidate): re-check each item against the code at submission time and delete any that are fixed.** Full detail: `docs/architecture.md` §9 and §12.
-
-**Fixed after the first review pass** (each has a test and a commit):
-- High-rise road setback was about 1 m; now at least 6 m on road edges (MR33 ข้อ ๔).
-- An unsourced +1 m "openings" extra was added on top of MR55 values that already assume openings; removed.
-- The open-space check used 30 % of the plot (high-rise only) instead of 30 % of the largest floor for other buildings; the basis now depends on the band, and designs are trimmed so they pass their own open-space row.
-- A design's height band was not recomputed after floors were trimmed; it is now recomputed, and the design is rebuilt on the right tier.
-- High-rise access (plot side 12 m, road 10 m or 18 m above 30,000 m²) is enforced; failing it caps height below 23 m.
-- Tower-on-podium duplicated the slab at low heights; it is now omitted with a note.
-- Rule on/off switches only hid rows; they now change the engine and the notes say which cap was switched off.
-- The 3D tower and podium were one block; they now use the engine's footprints.
-- Setback rows showed text that did not match the engine; they now show the engine's per-edge distances.
+**TODO(candidate): re-check each open item against the code at submission time.** Full detail: `docs/architecture.md` §9 and §12.
 
 **Still open (known limits, not built):**
 - **Height limit:** one conservative plot-level value, measured at the nearest buildable point to the road. A per-footprint plane (2 × (d + W)) would allow towers set back from the road to rise higher. I kept the conservative value on purpose and documented it.
