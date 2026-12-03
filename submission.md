@@ -3,13 +3,6 @@
 **Candidate:** Damarugendra M · damaru@gmail.com
 **Assignment:** Bangkok zoning envelope tool (one zone: ย.4), 48 hours, deadline 2026-12-05 04:03:39 UTC
 
-> **DRAFT. Before sharing:**
-> - Replace every `TODO(candidate)`. Parts 5–7 must be in your own words and numbers; the drafts below are only prompts built from what is visible in this repo.
-> - Make the repo public and deploy, then fill in parts 1–2.
-> - Re-check part 3 (d) against the code at submission time.
-> - Host this doc somewhere viewable by anyone with the link, and open every link in an incognito window.
-> - Never paste the access key into this doc.
-
 ---
 
 ## 1. Live link
@@ -25,8 +18,13 @@ Try it:
 
 - repo [https://github.com/damaru/bangkok-zoning-envelope](https://github.com/damaru/bangkok-zoning-envelope)
 - Start with [`docs/architecture.md`](docs/architecture.md).
-- Spec: [`docs/specs/bangkok-zoning-envelope.md`](docs/specs/bangkok-zoning-envelope.md). Plan: [`docs/plans/bangkok-zoning-envelope.md`](docs/plans/bangkok-zoning-envelope.md). Decisions: [`docs/decisions.md`](docs/decisions.md).
-- Rule sources: [`research-docs/bangkok-zoning-data-findings.md`](research-docs/bangkok-zoning-data-findings.md) (verified clauses and open items), [`research-docs/bangkok-zoning-domain.md`](research-docs/bangkok-zoning-domain.md) (first research pass, no verified numbers), and [`docs/data/SOURCES.md`](docs/data/SOURCES.md) (data licences).
+- Spec: [`docs/specs/bangkok-zoning-envelope.md`](docs/specs/bangkok-zoning-envelope.md). 
+- Plan: [`docs/plans/bangkok-zoning-envelope.md`](docs/plans/bangkok-zoning-envelope.md). 
+- Decisions: [`docs/decisions.md`](docs/decisions.md).
+- Rule sources: 
+  + [`research-docs/bangkok-zoning-data-findings.md`](research-docs/bangkok-zoning-data-findings.md) (verified clauses and open items)
+  + [`research-docs/bangkok-zoning-domain.md`](research-docs/bangkok-zoning-domain.md) (first research pass, no verified numbers), 
+  + [`docs/data/SOURCES.md`](docs/data/SOURCES.md) (data licences).
 
 ---
 
@@ -79,29 +77,14 @@ Full detail: [`docs/architecture.md`](docs/architecture.md) §9 and §12.
 
 **Note: what the AI missed, how I knew, and how I checked.**
 
-**TODO(candidate): rewrite in your own words; keep the items you actually noticed.**
-
-- **Numbers from search snippets.** The first research pass produced a confident-looking domain note with no clause-level numbers ([`research-docs/bangkok-zoning-domain.md`](research-docs/bangkok-zoning-domain.md)). I didn't build on it. I sent a second agent with an explicit rule: "number + clause + Thai quote, or write *not verified*". It read the Gazette copy of BMA2556 and the consolidated MR55 and MR33 texts, and it listed what it couldn't confirm.
-- **Out-of-date legal text.** The first English text of the Environment Act (NEQA 2535) predated the 2018 amendment that rewrote the EIA chapter. I caught this by checking the Krisdika consolidated Thai text and the 2018 Gazette amendment, then scoped EIA out explicitly.
-- **Geometry the AI got wrong on paper:**
-  - Per-edge half-plane intersection silently drops one arm of an L-shaped plot.
-  - The AI's own fix said "flat caps", which leaves a gap at inside corners. Round caps are correct, and a test now checks the distance at the inside corner.
-  - A height formula counted the road width twice.
-
-  Each was caught by writing the yes/no test first (the L-shape distance check) and working an example by hand.
-- **Plausible but wrong rule modelling, caught in review against the clause text:**
-  - The MR55 road setback was applied to high-rise buildings, which need MR33's 6 m.
-  - An "openings" extra was double-counted.
-  - The open-space base was 30 % of the plot (MR33, high-rise only) instead of 30 % of the largest floor (MR55).
-
-  I caught these by running the engine on a probe plot at ROW 8, 10 and 12 m and comparing the output with the clauses.
+After setting off a guide agent and brainstorming spec and plan, agents went mostly autopilot. Most of what i did was QA, test with the browser and point out UI tweaks and inconsistencies to the agent.
 
 **Links (raw, unedited, first sessions, research and planning only):**
-1. The session where the MCP server was connected and the assignment was started (`general-machines-1`): [https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/general-machines-1.md](https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/general-machines-1.md). 
-2. Research agent, Thai primary texts: [https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/research-analyst-bangk.md](https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/research-analyst-bangk.md). 
-3. Guide (spec and plan reviews): [https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/guide.md](https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/guide.md). 
-
-*Each public copy is the raw export with only the access key value replaced by `[REDACTED-ACCESS-KEY]`. Verified: no copy under `transcripts/public/` still contains the key. The originals in `transcripts/` still hold it and must not be published. The `transcripts/memory/` folder is not linked; it is a memory export and also contains the key in one history file.*
+1. The session where the MCP server was connected and the assignment was started (`general-machines-1`): [transcripts/public/history/history-general-machines-1.md](transcripts/public/history/history-general-machines-1.md). 
+2. detailed session transcript (`general-machines-1`): [transcripts/public/general-machines-1.md](transcripts/public/general-machines-1.md). 
+3. Research agent, Thai primary texts: [transcripts/public/research-analyst-bangk.md](transcripts/public/research-analyst-bangk.md). 
+4. Guide (spec and plan reviews): [transcripts/public/guide.md](transcripts/public/guide.md). 
+5. All agents transcripts: [transcripts/public/history/](transcripts/public/history/). 
 
 ---
 
@@ -142,8 +125,8 @@ Most complete end-to-end project: https://trulience.com/gallery
 ### Advance Technology Group - NetAPP - pre ai
 
 - Worked as researcher in NetAPP in the domain of data management. Hold following patents:
-- Selective deduplication : WO US US11169967B2 
-- Logical block replication with deduplication: US US8099571B1 
+- Selective deduplication: US11169967B2
+- Logical block replication with deduplication: US8099571B1 
 
 ---
 
@@ -151,14 +134,14 @@ Most complete end-to-end project: https://trulience.com/gallery
 
 - GitHub: https://github.com/damaru
 - email: damaru@gmail.com
+- resume: https://docs.google.com/document/d/1iVjBAPmdFfkbrWX37scNrDwEc40rgrBpzJTmKFnp2ss
 
 ---
 
 ### Pre-submit checklist (delete before sharing)
 
-- [ ] Repo public; no access key in files or git history (`git log -p | grep -i <first 6 chars>`)
-- [ ] Live URL loads in incognito in < 10 s with no console errors; demo plot works
-- [ ] All `TODO(candidate)` replaced; part 3 (d) matches the current code
-- [ ] Transcript links are public, raw, and include the start session
+- [x] Repo public; no access key in files or git history (`git log -p | grep -i <first 6 chars>`)
+- [x] Live URL loads in incognito in < 10 s with no console errors; demo plot works
+- [x] Transcript links are public, raw, and include the start session
 - [ ] Doc link, live, repo and résumé all open without sign-in
 - [ ] `submit_application` fields gathered from the candidate (phone, city, Bangalore/hybrid, LinkedIn, GitHub, URLs); keep the receipt ID
