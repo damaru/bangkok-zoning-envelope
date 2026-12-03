@@ -2,6 +2,7 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { compute } from './compute';
+import { setbackFor } from './compute/setbacks';
 import { lngLatToMetric, metricToLngLat } from './compute/frame';
 import type { Design, Input, Result, Tier } from './compute/types';
 import type { RulesFile } from './compute/rules';
@@ -9,7 +10,7 @@ import rules from './rules/bkk-residential-condo.json';
 import type Geometry from 'jsts/org/locationtech/jts/geom/Geometry.js';
 import { pointInRing, findContainingFootprint } from './place/footprint';
 import { checkPlot, signedArea, type Pt } from './compute/normalise';
-import { ruleSource, type Ver } from './rule-source';
+import { ruleSource, NOT_VERIFIED, type Ver } from './rule-source';
 
 type Feat = { type: 'Feature'; properties: Record<string, unknown>; geometry: unknown };
 type FC = { type: 'FeatureCollection'; features: Feat[] };
@@ -379,6 +380,21 @@ function buildingType(): string {
   return document.querySelector<HTMLSelectElement>('#btype')?.value ?? 'condo';
 }
 
+// Setback rows for the selected design's band, from the engine setbackFor with the rules R.
+// Always unverified; the title tooltip shows the rules-file clause for the source.
+function setbackRows(res: Result): string {
+  const cur = res.designs.find((d) => d.id === selId) ?? res.designs[0];
+  const band: Tier = cur ? cur.band : 'low';
+  const W = Number(rowInput.value) || 0;
+  const extra = `+${R.openingsExtra.toFixed(1)} m openings`;
+  const items: [string, string, number][] = [
+    ['Road setback', 'roadSetbackMr55', setbackFor('road', band, false, R, W)],
+    ['Side / rear setbacks', 'setbackBase.side', setbackFor('side', band, false, R, W)],
+  ];
+  return items.map(([lbl, key, v]) =>
+    `<tr><td title="${VER[key]?.clause ?? NOT_VERIFIED}">${lbl}</td><td class="unverified">unverified</td><td>${v.toFixed(1)} m · ${extra}</td></tr>`).join('');
+}
+
 function render() {
   const input = buildInput();
   const metric = metricRing();
@@ -410,14 +426,26 @@ function render() {
   updatePlotInfo(metric, res);
   drawOverlays(res);
   $('status').textContent = `Plot area ${(res.checklist.length ? '' : '')}${res.sizeClass ? `class ${res.sizeClass}` : 'no size class'}; height cap ${res.heightCap === null ? 'none' : res.heightCap.toFixed(1) + ' m'}`;
+  renderResults(res);
+  renderDesigns(res);
+}
+
+// Notes, checklist rows and setback rows. Called from render() and from every design selection.
+function renderResults(res: Result) {
   const hidden = hiddenRules();
   const rows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) =>
     `<tr><td title="${ruleSource(ruleKey(r.ruleId), VER)}">${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
   $('results').innerHTML = `
     <h3>Notes</h3><ul>${res.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
-    <h3>Checklist</h3><table class="rules"><tr><th>Rule</th><th>Value</th><th>Numbers</th></tr>${rows}</table>
+    <h3>Checklist</h3><table class="rules"><tr><th>Rule</th><th>Value</th><th>Numbers</th></tr>${rows}${setbackRows(res)}</table>
     <div class="notice">Indicative only, not a legal opinion.</div>`;
-  renderDesigns(res);
+}
+
+function selectDesign(id: string | null) {
+  if (!last) return;
+  selId = id;
+  renderDesigns(last);
+  renderResults(last);
 }
 
 function designCard(d: Design, res: Result): string {
@@ -615,16 +643,34 @@ document.querySelector<HTMLSelectElement>('#btype')?.addEventListener('change', 
 for (const k of Object.keys(RULE_GROUPS)) $(`tg-${k}`).addEventListener('change', render);
 const pickDesign = (e: Event) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');
-  if (!el || !last) return;
-  selId = el.dataset.d ?? null;
-  renderDesigns(last);
+  if (el) selectDesign(el.dataset.d ?? null);
 };
 $('designs').addEventListener('click', pickDesign);
 $('designSel').addEventListener('change', (e: Event) => {
-  if (!last) return;
-  selId = (e.target as HTMLSelectElement).value;
-  renderDesigns(last);
+  selectDesign((e.target as HTMLSelectElement).value);
 });
+
+// Side panel resize: drag the grip on the inner edge; width kept within 240-520 px, map fills the rest.
+function wireGrip(id: string, side: 'left' | 'right') {
+  const g = $(id);
+  g.addEventListener('pointerdown', (e: PointerEvent) => {
+    const w0 = $(side === 'left' ? 'panel' : 'right').getBoundingClientRect().width;
+    const x0 = e.clientX;
+    g.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - x0;
+      const w = Math.min(520, Math.max(240, side === 'left' ? w0 + dx : w0 - dx));
+      document.documentElement.style.setProperty(side === 'left' ? '--left-w' : '--right-w', `${w}px`);
+    };
+    g.addEventListener('pointermove', move);
+    g.addEventListener('pointerup', () => {
+      g.removeEventListener('pointermove', move);
+      map.resize();
+    }, { once: true });
+  });
+}
+wireGrip('gripL', 'left');
+wireGrip('gripR', 'right');
 
 for (const k of Object.keys(LAYER_GROUPS)) {
   $(k).addEventListener('change', () => {
