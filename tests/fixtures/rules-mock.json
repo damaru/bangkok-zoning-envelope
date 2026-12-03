@@ -15,6 +15,7 @@
     "rear":     { "low": 1.5, "mid": 2.5, "highrise": 4.0 },
     "waterway": { "low": 3.0, "mid": 3.0, "highrise": 3.0 }
   },
+  "baseline": { "road": "property_line", "side": "property_line", "rear": "property_line", "waterway": "property_line" },
   "openingsExtra": 1.0,
   "roadPlane": { "slope": 2.0, "datum": 0, "frontage": "widest" },
   "minRoadWidthToBuild": 6,

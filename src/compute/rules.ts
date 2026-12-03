@@ -1,6 +1,8 @@
 // Typed view of a rules file (prototype uses mock values; Phase 2 replaces them with verified ones).
 import type { Tier, Status, EdgeClass } from './types';
 
+export type Baseline = 'property_line' | 'road_centreline';
+
 export interface RulesFile {
   _status: string;
   source: string;
@@ -13,6 +15,7 @@ export interface RulesFile {
   podiumFloors: number;
   towerInset: number;
   setbackBase: Record<EdgeClass, Record<Tier, number>>;
+  baseline: Record<EdgeClass, Baseline>;
   openingsExtra: number;
   roadPlane: { slope: number; datum: number; frontage: 'widest' | 'nearest' };
   minRoadWidthToBuild: number;

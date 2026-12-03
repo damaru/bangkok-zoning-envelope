@@ -47,7 +47,7 @@ export function compute(input: Input, r: RulesFile): Result {
   // envelopes per tier
   const envelopes = {} as Record<Tier, ReturnType<typeof buildEnvelope>>;
   for (const t of TIERS) {
-    const d = classes.map((c, i) => setbackFor(c, t, openings[i], r));
+    const d = classes.map((c, i) => setbackFor(c, t, openings[i], r, W));
     envelopes[t] = buildEnvelope(norm.ring, d);
   }
 
