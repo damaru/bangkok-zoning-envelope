@@ -18,7 +18,8 @@ maplibregl.setWorkerUrl(new URL('/maplibre-gl-worker.mjs', window.location.origi
 // Citypoint Hotel (OSM node 3877687709, geocoded via Nominatim, ODbL). Demo square centred 8 m from the node;
 // all four corners clear the OSM road centrelines by >= 14 m.
 const CENTRE: [number, number] = [100.56052, 13.735519];
-const TIER_COLOUR: Record<Tier, string> = { low: '#8bc34a', mid: '#ffb74d', highrise: '#e57373' };
+const TIER_COLOUR: Record<Tier, string> = { low: '#bfdbfe', mid: '#60a5fa', highrise: '#2563eb' };
+const PLOT_COLOUR = '#b45309';
 
 const map = new maplibregl.Map({
   container: 'map',
@@ -141,7 +142,7 @@ function render() {
   $('results').innerHTML = `
     <h3>Notes</h3><ul>${res.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
     <h3>Designs</h3><ul>${designs || '<li>none</li>'}</ul>
-    <h3>Checklist</h3><table><tr><th>Rule</th><th>Result</th><th>Numbers</th></tr>${rows}</table>
+    <h3>Checklist</h3><table class="rules"><tr><th>Rule</th><th>Value</th><th>Numbers</th></tr>${rows}</table>
     <div class="notice">Indicative only, not a legal opinion.</div>`;
 }
 
@@ -155,11 +156,11 @@ map.on('load', () => {
   map.addLayer({ id: 'envelopes-fill', type: 'fill', source: 'envelopes',
     paint: { 'fill-color': ['get', 'colour'], 'fill-opacity': 0.35 } });
   map.addLayer({ id: 'plot-line', type: 'line', source: 'plot', filter: ['==', ['geometry-type'], 'Polygon'],
-    paint: { 'line-color': '#1565c0', 'line-width': 2 } });
+    paint: { 'line-color': PLOT_COLOUR, 'line-width': 2 } });
   map.addLayer({ id: 'plot-open', type: 'line', source: 'plot', filter: ['==', ['geometry-type'], 'LineString'],
-    paint: { 'line-color': '#1565c0', 'line-width': 2, 'line-dasharray': [2, 2] } });
+    paint: { 'line-color': PLOT_COLOUR, 'line-width': 2, 'line-dasharray': [2, 2] } });
   map.addLayer({ id: 'plot-points', type: 'circle', source: 'plot', filter: ['==', ['geometry-type'], 'Point'],
-    paint: { 'circle-radius': 4, 'circle-color': '#1565c0' } });
+    paint: { 'circle-radius': 4, 'circle-color': PLOT_COLOUR } });
   render();
 });
 
