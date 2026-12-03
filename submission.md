@@ -115,8 +115,9 @@ dhee agent CLI on Claude Opus for planning and review, Claude Sonnet for the res
 5. **How I get up to speed on an unseen codebase or domain:** 
 ask the llm to use lsp_repo_map, find docs and research.
 6. **Experience with 3D, vision, diffusion, local or open-source models:** yes.
+
  - Trulience.com : WebGL Real-Time Avatar (client renderer)
- - Trulience.com : Unreal Engine based streaming<Select> Real-Time Avatar (server renderer and webrtc client)
+ - Trulience.com : Unreal Engine based streaming Real-Time Avatar (server renderer and webrtc client)
 
 ---
 
