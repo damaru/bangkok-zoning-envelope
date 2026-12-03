@@ -179,3 +179,6 @@ Added after plan v3 sign-off. The candidate asked for a prototype on mock data f
 
 ### Phase 3: map, UI and release
 - Items t17 to t25 of the bangkok-impl todo list (map, Overpass, drawing, state, 3D layers, panels, perf pass, optional second type, deploy).
+
+### Added after the candidate's place-search request (uncommitted, not yet guide-reviewed)
+27. Place search: the user types a place name. Nominatim (ODbL) geocodes it, the map centres on the point, and Overpass (ODbL; mirrors tried in turn) returns building ways within 15 m. The way whose polygon contains the point becomes the plot ring (closing vertex dropped). If none contains it, or Overpass is unavailable, the status says so. Spec FR16.

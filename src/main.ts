@@ -14,7 +14,9 @@ type FC = { type: 'FeatureCollection'; features: Feat[] };
 const R = rules as unknown as RulesFile;
 // Serve the MapLibre worker from /public so Vite does not rewrite its URL.
 maplibregl.setWorkerUrl(new URL('/maplibre-gl-worker.mjs', window.location.origin).href);
-const CENTRE: [number, number] = [100.5605, 13.7368];
+// Citypoint Hotel (OSM node 3877687709, geocoded via Nominatim, ODbL). Demo square centred 8 m from the node;
+// all four corners clear the OSM road centrelines by >= 14 m.
+const CENTRE: [number, number] = [100.56052, 13.735519];
 const TIER_COLOUR: Record<Tier, string> = { low: '#8bc34a', mid: '#ffb74d', highrise: '#e57373' };
 
 const map = new maplibregl.Map({
@@ -179,6 +181,95 @@ map.on('click', (e: maplibregl.MapMouseEvent) => {
   setRoadPlaceholder();
   drawPlot();
   render();
+});
+
+// Place search: geocode a name (Nominatim, ODbL), then take the OSM building footprint that contains the point
+// (Overpass, ODbL) as the plot. Plan req 27 / spec FR16.
+function pointInRing(pt: [number, number], ring: [number, number][]): boolean {
+  const [x, y] = pt;
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+async function selectBuildingAtPlace(name: string) {
+  const status = $('status');
+  // Clear the previous plot first: otherwise a failed search leaves an old plot (e.g. Citypoint) on the map.
+  corners = [];
+  closed = false;
+  drawPlot();
+  render();
+  status.textContent = 'Searching for place...';
+  const geo = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(name)}`,
+    { headers: { 'Accept-Language': 'en' } });
+  const [hit] = (await geo.json()) as { lat: string; lon: string }[];
+  if (!hit) { status.textContent = `No place found for "${name}".`; return; }
+  const pt: [number, number] = [Number(hit.lon), Number(hit.lat)];
+  map.easeTo({ center: pt, zoom: 18.5 });
+
+  // Local extract first (public/data, ODbL): works when the public Overpass servers are down.
+  // Cached demo extracts (public/data, ODbL): zone-wide buildings first, then the Citypoint extract.
+  type Cached = { features: { properties: { osm_id: number }; geometry: { coordinates: [number, number][][] } }[] } | null;
+  const loadCache = (url: string) => fetch(url).then((r) => (r.ok ? (r.json() as Promise<Cached>) : null)).catch(() => null);
+  const caches = [await loadCache('/data/zone_buildings.geojson'), await loadCache('/data/osm_buildings_citypoint.geojson')];
+  let localHit: { properties: { osm_id: number }; geometry: { coordinates: [number, number][][] } } | undefined;
+  for (const c of caches) {
+    localHit = c?.features.find((f) => pointInRing(pt, f.geometry.coordinates[0]));
+    if (localHit) break;
+  }
+  if (localHit) {
+    let ring = localHit.geometry.coordinates[0];
+    const f0 = ring[0], fl = ring[ring.length - 1];
+    if (f0[0] === fl[0] && f0[1] === fl[1]) ring = ring.slice(0, -1);
+    corners = ring.map((c) => [c[0], c[1]] as [number, number]);
+    closed = true;
+    setRoadPlaceholder();
+    drawPlot();
+    render();
+    status.textContent = `Selected OSM building way ${localHit.properties.osm_id} (local extract, ODbL).`;
+    return;
+  }
+  const query = `[out:json][timeout:25];way(around:15,${pt[1]},${pt[0]})[building];out geom;`;
+  // Public Overpass servers are often busy; try mirrors in turn.
+  const mirrors = [
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+  ];
+  let data: { elements: { geometry: { lat: number; lon: number }[] }[] } | null = null;
+  for (const url of mirrors) {
+    status.textContent = `Fetching buildings from ${new URL(url).host}...`;
+    try {
+      // A hung mirror must not block the rest: abort each attempt after 8 s.
+      const ov = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (ov.ok) { data = await ov.json(); break; }
+    } catch { /* try the next mirror */ }
+  }
+  if (!data) { status.textContent = 'Building data is unavailable right now (Overpass busy). Try again, or draw the plot.'; return; }
+  const way = data.elements.find((e) => pointInRing(pt, e.geometry.map((g) => [g.lon, g.lat] as [number, number])));
+  if (!way) { status.textContent = 'No building footprint contains that point. Draw the plot instead.'; return; }
+  let ring = way.geometry.map((g) => [g.lon, g.lat] as [number, number]);
+  const first = ring[0], last = ring[ring.length - 1];
+  if (first[0] === last[0] && first[1] === last[1]) ring = ring.slice(0, -1);
+  corners = ring;
+  closed = true;
+  setRoadPlaceholder();
+  drawPlot();
+  render();
+}
+
+$('findPlace').addEventListener('click', () => {
+  const name = (($('place') as HTMLInputElement).value || '').trim();
+  if (name) void selectBuildingAtPlace(name);
 });
 
 $('demo').addEventListener('click', () => {

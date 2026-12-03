@@ -41,6 +41,7 @@ This assignment asks for a browser tool that answers that question for one Bangk
 12. Changing the plot, road or building type updates the envelope, the designs and the checklists without a page reload.
 13. The tool runs in a standard desktop browser with no install step.
 14. The result is finished and client-presentable: all labels use plain language and units (m, m², floors); the result is marked as indicative and not a legal opinion; no placeholder text or developer controls are visible; the tool shows no errors in the console.
+16. The user can find a place by name. The map centres on it, and the OSM building footprint that contains that point is selected as the plot (the user can edit it or draw the plot instead). If no building contains the point, the tool says so and does not select a plot.
 15. For an invalid input (self-intersecting or below the minimum plot area), for a plot with no buildable area after setbacks, or for a building type the rules ban on the selected road, the tool shows the reason and the failing checklist, and shows no designs.
 
 ## Acceptance criteria
