@@ -192,6 +192,19 @@
   "roadSetbackMr55": {
     "under10CentreM": 6,
     "fractionOfWidth": 0.1,
-    "over20M": 2
+    "over20M": 2,
+    "boundaryLow": 10,
+    "boundaryHigh": 20
+  },
+  "roadUnder6": {
+    "centreLineM": 3,
+    "status": "unverified",
+    "note": "MR55 rule for roads under 6 m (3 m from centre line) as noted in research; not verified"
+  },
+  "lowBuildingExemption": {
+    "maxStoreys": 2,
+    "maxHeightM": 8,
+    "status": "unverified",
+    "note": "exemption for low buildings noted in research; not applied in the engine"
   }
 }

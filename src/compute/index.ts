@@ -82,6 +82,9 @@ export function compute(input: Input, r0: RulesFile): Result {
     const d = classes.map((c, i) => setbackFor(c, t, openings[i], r, W));
     envelopes[t] = buildEnvelope(norm.ring, d);
   }
+  if (r.roadSetbackMr55 && r.roadUnder6 && W < 6) {
+    notes.push('Road under 6 m: setback uses the unverified centre-line rule (MR55, not verified).');
+  }
 
   // height cap from the road plane: h = slope * (W + dist(envelope, road edge)) + datum
   const ring = norm.ring;
@@ -116,6 +119,10 @@ export function compute(input: Input, r0: RulesFile): Result {
   const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r, input.maxFloors, capFn, plotArea);
   notes.push(...built.notes);
   const designs = built.designs;
+  const lbe = r.lowBuildingExemption;
+  if (lbe && designs.some((d) => d.floors <= lbe.maxStoreys && d.floors * d.floorHeight <= lbe.maxHeightM)) {
+    notes.push('low-building exemption may apply (not modelled)');
+  }
   const checklist: ChecklistRow[] = [];
   for (const d of designs) {
     const rows = designChecklist(d, plotArea, heightCap, sizeClass, r);
