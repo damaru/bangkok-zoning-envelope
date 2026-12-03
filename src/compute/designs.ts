@@ -156,9 +156,14 @@ export function buildDesigns(
     return { designs, footprints, notes };
   }
 
+  const towerNote = `Tower-on-podium needs more than ${r.podiumFloors} floors to differ from the slab at this height; shown slab only.`;
   const memo: Memo = new Map();
   for (const kind of ['slab', 'tower'] as Kind[]) {
     const id = kind === 'slab' ? 'slab-midrise' : 'tower-on-podium';
+    if (kind === 'tower' && maxFloors <= r.podiumFloors) {
+      notes.push(towerNote);
+      continue;
+    }
     const lo = Math.min(maxFloors, kind === 'slab' ? 1 : r.podiumFloors + 1);
     let first: string | undefined;
     let done = false;
@@ -166,6 +171,11 @@ export function buildDesigns(
       const s = settle(kind, tierOfHeight(f * r.floorHeight, r), f, envelopes, r, capFn, plotArea, memo);
       if ('reason' in s) {
         first ??= s.capped ? `${id} dropped: ${s.reason}` : `${id} not built: ${s.reason}`;
+        continue;
+      }
+      if (kind === 'tower' && s.d.floors <= r.podiumFloors) {
+        notes.push(towerNote);
+        done = true;
         continue;
       }
       if (s.d.floors < maxFloors) notes.push(`${id} reduced from ${maxFloors} to ${s.d.floors} floors to fit the band`);

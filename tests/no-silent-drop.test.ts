@@ -35,7 +35,7 @@ describe('no silent design drop', () => {
     for (const [s, W] of grid) {
       it(`${name}: ${s}x${s} m, W=${W} m gives designs or a design note`, () => {
         const res = compute(squareInput(s, W), R);
-        const reason = /^(slab-midrise|tower-on-podium) (dropped: no floor fits the FAR\/OSR\/size-class GFA cap|not built: (band did not settle|no buildable (low|mid|highrise) envelope for \d+ floors))$|^no design built: (height cap or maxFloors allows no floor|no envelope fits)$/;
+        const reason = /^(slab-midrise|tower-on-podium) (dropped: no floor fits the FAR\/OSR\/size-class GFA cap|not built: (band did not settle|no buildable (low|mid|highrise) envelope for \d+ floors))$|^no design built: (height cap or maxFloors allows no floor|no envelope fits)$|^Tower-on-podium needs more than \d+ floors to differ from the slab at this height; shown slab only\.$/;
         const explained = res.notes.some((n) => reason.test(n));
         expect(res.designs.length >= 2 || explained).toBe(true);
       });
