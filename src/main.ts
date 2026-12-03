@@ -329,26 +329,28 @@ function ruleKey(id: string): string {
   return id.slice(id.lastIndexOf(':') + 1);
 }
 
+function statusRow(label: string, ok: boolean): string {
+  return `<div><label><input type="checkbox" class="status-cb" disabled${ok ? ' checked' : ''}> <span>${label}</span></label></div>`;
+}
+
 function updatePlotInfo(metric: Pt[] | null, res: Result | null) {
   const pm = $('plotMsg'), rm = $('roadMsg');
   if (!metric) { pm.innerHTML = ''; rm.innerHTML = ''; return; }
   const p = checkPlot(metric);
-  const zone = inZone(corners)
-    ? '✓ Inside supported zone (demo area, Sukhumvit / Asok)'
-    : 'Outside supported zone: no result';
+  const inside = inZone(corners);
   const area = res && res.plotArea > 0 ? `Area ${res.plotArea.toFixed(0)} m² · ` : '';
   pm.innerHTML = [
-    p ? `✗ Invalid polygon: ${p}` : '✓ Valid polygon (not self-intersecting)',
-    zone,
-    `${area}${metric.length} vertices`,
-  ].map((s) => `<div>${s}</div>`).join('');
+    statusRow(p ? `Invalid polygon: ${p}` : 'Valid polygon (not self-intersecting)', !p),
+    statusRow(inside ? 'Inside supported zone (demo area, Sukhumvit / Asok)' : 'Outside supported zone: no result', inside),
+    `<div>${area}${metric.length} vertices</div>`,
+  ].join('');
   const roadIdx = roadIdxs();
   rm.innerHTML = [
-    widthSource() === 'osm' ? 'OSM width tag = carriageway only, overridden by user' : '',
+    widthSource() === 'osm' ? '<div>OSM width tag = carriageway only, overridden by user</div>' : '',
     roadIdx.length === 0
-      ? '⚠ No public road edge ticked: tick the plot edge(s) that face the road'
-      : res ? `Frontage (derived): ${res.frontageLength.toFixed(1)} m · public road ✓` : '',
-  ].filter(Boolean).map((s) => `<div>${s}</div>`).join('');
+      ? statusRow('No public road edge ticked: tick the plot edge(s) that face the road', false)
+      : statusRow(res ? `Public road · Frontage (derived): ${res.frontageLength.toFixed(1)} m` : 'Public road', true),
+  ].filter(Boolean).join('');
 }
 
 function buildInput(): Input | null {
