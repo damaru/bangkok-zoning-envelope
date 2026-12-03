@@ -2,22 +2,31 @@
 // PROTOTYPE: plot coordinates are metric (local frame) until frame.ts (t4) is wired.
 import type Geometry from 'jsts/org/locationtech/jts/geom/Geometry.js';
 
+/** A WGS/local-frame point as [lng, lat] (metric in the prototype). */
 export type LngLat = [number, number];
+/** Kind of plot edge: road frontage, side or rear boundary, or waterway. */
 export type EdgeClass = 'road' | 'side' | 'rear' | 'waterway';
+/** Height band of a zoning envelope: low-rise, mid-rise or high-rise. */
 export type Tier = 'low' | 'mid' | 'highrise';
+/** Whether the input data for a result has been verified against a source. */
 export type Status = 'verified' | 'unverified';
+/** Buildable envelope geometry for one tier; null when no envelope exists. */
+export type EnvelopeGeometry = Geometry | null;
 
+/** One plot boundary edge supplied by the user. */
 export interface EdgeInput {
   id: string;
   class: EdgeClass;
-  openings: boolean; // default true (conservative, larger distance)
+  openings: boolean; // default true (conservative, larger distance); true when the wall has openings
 }
 
+/** Right-of-way road width used for the road setback baseline. */
 export interface RoadWidth {
   value: number; // right-of-way width, property line to property line (m)
   source: 'osm' | 'user';
 }
 
+/** Full engine input: plot ring, its edges (id, class, openings), road width, building type and toggles. */
 export interface Input {
   plot: LngLat[];
   edges: EdgeInput[];
@@ -26,6 +35,7 @@ export interface Input {
   toggles: Record<string, boolean>;
 }
 
+/** One line of the compliance checklist, tied to a rule and its source. */
 export interface ChecklistRow {
   ruleId: string;
   label: string;
@@ -35,6 +45,7 @@ export interface ChecklistRow {
   sourceId: string;
 }
 
+/** A candidate building design within a tier band, with floors, areas and coverage. */
 export interface Design {
   id: 'tower-on-podium' | 'slab-midrise';
   band: Tier;
@@ -47,8 +58,9 @@ export interface Design {
   openSpace: number;
 }
 
+/** Engine output: envelopes per tier, height cap, size class, designs, checklist and notes. */
 export interface Result {
-  envelopes: Record<Tier, Geometry | null>;
+  envelopes: Record<Tier, EnvelopeGeometry>;
   heightCap: number | null; // metres; null = no height cap
   sizeClass: string | null;
   designs: Design[];
