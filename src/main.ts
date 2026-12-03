@@ -419,6 +419,7 @@ function render() {
       : 'Outside supported zone: no result.';
     if (!input) $('live').textContent = '';
     $('live').textContent = '';
+    syncExport();
     return;
   }
   const t0 = performance.now();
@@ -436,6 +437,7 @@ function render() {
   $('status').textContent = `Plot area ${(res.checklist.length ? '' : '')}${res.sizeClass ? `class ${res.sizeClass}` : 'no size class'}; height cap ${res.heightCap === null ? 'none' : res.heightCap.toFixed(1) + ' m'}`;
   renderResults(res);
   renderDesigns(res);
+  syncExport();
 }
 
 // Row tint follows the numbers' would-pass / would-fail outcome only, not a verified verdict.
@@ -499,6 +501,77 @@ function renderFloors(res: Result, d: Design | undefined) {
       <tr><td><b>Total GFA</b></td><td></td><td><b>${d.totalGfa.toFixed(1)}</b></td></tr></table>
     <p class="ds">FAR used ${far} of ${R.far.toFixed(2)} · coverage ${cov}%</p>`;
 }
+
+function el(tag: string, txt?: string): HTMLElement {
+  const e = document.createElement(tag);
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+
+function reportTable(head: string[], rows: string[][]): HTMLTableElement {
+  const t = el('table') as HTMLTableElement;
+  const hr = el('tr');
+  head.forEach((h) => hr.appendChild(el('th', h)));
+  t.appendChild(hr);
+  for (const r of rows) {
+    const tr = el('tr');
+    r.forEach((c) => tr.appendChild(el('td', c)));
+    t.appendChild(tr);
+  }
+  return t;
+}
+
+// Fills #print-report from the result and the current inputs; all values go in as text nodes.
+function buildReport(res: Result) {
+  const rep = $('print-report');
+  const cur = res.designs.find((d) => d.id === selId) ?? res.designs[0];
+  const hidden = hiddenRules();
+  const W = Number(rowInput.value) || 0;
+  const band: Tier = cur ? cur.band : 'low';
+  const edges = roadIdxs().map((i) => `Edge ${i + 1}`).join(', ') || 'none ticked';
+  const verts = metricRing()?.length ?? corners.length;
+  const checkRows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) => [r.label ?? r.ruleId, r.result, r.numbers]);
+  const setbacks: [string, string, number][] = [
+    ['Road setback', 'roadSetbackMr55', setbackFor('road', band, false, R, W)],
+    ['Side / rear setbacks', 'setbackBase.side', setbackFor('side', band, false, R, W)],
+  ];
+  checkRows.push(...setbacks.map(([lbl, key, v]) => [lbl, 'unverified', `${v.toFixed(1)} m · +${R.openingsExtra.toFixed(1)} m openings (${VER[key]?.clause ?? NOT_VERIFIED})`]));
+  const designRows = res.designs.map((d) => [d.id, String(d.floors), `${d.totalGfa.toFixed(0)} m²`, `${(d.coverage * 100).toFixed(0)}%`]);
+  const floorRows = cur ? cur.perFloorArea.map((a, i) => [String(i + 1), a.toFixed(1)]) : [];
+  const btype = $('btype') as HTMLSelectElement;
+
+  rep.replaceChildren(
+    el('h1', 'Bangkok zoning envelope (prototype) report'),
+    el('p', `Date: ${new Date().toISOString().slice(0, 10)}`),
+    el('h2', 'Plot'),
+    el('p', `Plot area: ${res.plotArea > 0 ? res.plotArea.toFixed(0) + ' m²' : '—'} · Vertices: ${verts}`),
+    el('p', `Road edges: ${edges} · Road width W: ${W} m · Frontage (derived): ${res.frontageLength.toFixed(1)} m`),
+    el('p', `Building type: ${btype.options[btype.selectedIndex]?.text ?? btype.value}`),
+    el('p', `Height cap: ${res.heightCap === null ? 'none' : res.heightCap.toFixed(1) + ' m'} · Size class: ${res.sizeClass ?? 'none'}`),
+    el('h2', 'Checklist'),
+    reportTable(['Rule', 'Value', 'Numbers'], checkRows),
+    el('h2', 'Concept designs'),
+    designRows.length
+      ? reportTable(['Design', 'Floors', 'GFA', 'Coverage'], designRows)
+      : el('p', 'No concept design fits the rules.'),
+    el('h2', `Floor areas${cur ? ` · ${cur.id}` : ''}`),
+    cur
+      ? reportTable(['Floor', 'Area (m²)'], [...floorRows, ['Total GFA', cur.totalGfa.toFixed(1)]])
+      : el('p', '—'),
+    el('p', 'Indicative only, not a legal opinion.'),
+    el('p', 'Prototype: the rules are unverified placeholders for zone ย.4, not checked against a clause.'),
+  );
+}
+
+function syncExport(): void {
+  ($('exportPdf') as HTMLButtonElement).disabled = !last;
+}
+
+$('exportPdf').addEventListener('click', () => {
+  if (!last) return;
+  buildReport(last);
+  window.print();
+});
 
 function setRoadPlaceholder() {
   roadTicks = corners.map((_, i) => i === 0);

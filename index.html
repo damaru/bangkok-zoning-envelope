@@ -15,6 +15,21 @@
     header.top .sub { font-size: 14px; color: #94a3b8; white-space: nowrap; }
     header.top .warn { margin-left: auto; background: #fef3c7; color: #92400e; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 6px; white-space: nowrap; }
     #exportPdf { font: inherit; font-size: 13px; color: #e2e8f0; background: #1e293b; border: 1px solid #475569; border-radius: 6px; padding: 6px 12px; cursor: not-allowed; opacity: 0.6; white-space: nowrap; }
+    #exportPdf:not(:disabled) { cursor: pointer; opacity: 1; }
+    #print-report { display: none; }
+    @media print {
+      @page { margin: 14mm; }
+      html, body { height: auto; overflow: visible; background: #fff; color: #111827; font-size: 11px; }
+      body > *:not(#print-report) { display: none !important; }
+      #print-report { display: block !important; position: static; background: #fff; color: #111827; }
+      #print-report h1 { font-size: 18px; margin: 0 0 4px; }
+      #print-report h2 { font-size: 13px; margin: 14px 0 4px; border-bottom: 1px solid #9ca3af; padding-bottom: 2px; }
+      #print-report p { margin: 3px 0; }
+      #print-report table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+      #print-report th, #print-report td { border: 1px solid #9ca3af; padding: 3px 5px; text-align: left; vertical-align: top; color: #111827; background: #fff; }
+      #print-report th { font-weight: 700; }
+      #print-report .notice { border: 1px solid #92400e; padding: 4px 6px; margin-top: 8px; color: #111827; background: #fff; }
+    }
 
     #panel, #right { position: absolute; top: var(--top); bottom: 16px; width: var(--left-w); overflow: auto; background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
     #panel { left: 16px; }
@@ -82,7 +97,7 @@
     <span class="ttl">Plot Envelope · Bangkok</span>
     <span class="sub">What can I build on this plot?</span>
     <span class="warn">Indicative only, not a legal opinion</span>
-    <button id="exportPdf" type="button" disabled title="Placeholder: PDF export is not built yet">Export PDF</button>
+    <button id="exportPdf" type="button" disabled title="Export a PDF report of the current result">Export PDF</button>
   </header>
 
   <aside id="panel">
@@ -167,6 +182,7 @@
     <div class="lbl" style="margin-top: 18px">Section</div>
     <svg id="sectionview" viewBox="0 0 470 300" width="100%" role="img" aria-label="Section view"></svg>
   </aside>
+  <div id="print-report" aria-hidden="true"></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
