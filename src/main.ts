@@ -41,7 +41,13 @@ let last: Result | null = null;
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const rowInput = $('row') as HTMLInputElement;
-const roadSelect = $('roadEdge') as HTMLSelectElement;
+let roadTicks: boolean[] = [];           // per plot edge: faces a public road
+let edgeMarkers: maplibregl.Marker[] = [];
+const ROAD_HIT_PX = 18;                  // edge click target, screen px from the segment
+
+function roadIdxs(): number[] {
+  return roadTicks.map((t, i) => (t ? i : -1)).filter((i) => i >= 0);
+}
 
 function demoPlot(): [number, number][] {
   // ~50 m x 50 m square around the centre (1 deg lat ~ 111,320 m; 1 deg lng ~ 111,320 * cos(lat) m)
@@ -51,16 +57,20 @@ function demoPlot(): [number, number][] {
   return [[x - dLng, y - dLat], [x + dLng, y - dLat], [x + dLng, y + dLat], [x - dLng, y + dLat]];
 }
 
-function setRoadOptions(n: number) {
-  const prev = roadSelect.value;
-  roadSelect.innerHTML = '';
-  for (let i = 0; i < n; i++) {
-    const o = document.createElement('option');
-    o.value = String(i);
-    o.textContent = `Edge ${i + 1}`;
-    roadSelect.appendChild(o);
-  }
-  if (prev && Number(prev) < n) roadSelect.value = prev;
+function buildRoadChecks() {
+  const box = $('roadEdges');
+  box.innerHTML = '';
+  roadTicks.forEach((on, i) => {
+    const l = document.createElement('label');
+    l.className = 'tg';
+    const c = document.createElement('input');
+    c.type = 'checkbox';
+    c.id = `roadchk-${i}`;
+    c.checked = on;
+    c.addEventListener('change', () => { roadTicks[i] = c.checked; render(); });
+    l.append(c, ` Edge ${i + 1}`);
+    box.appendChild(l);
+  });
 }
 
 // Plot maths runs relative to the first corner (UTM values are ~1e6 m, which breaks JSTS tolerances).
@@ -110,6 +120,43 @@ function drawPlot() {
   } as FC);
 }
 
+function drawEdges() {
+  const src = map.getSource('plot-edges') as maplibregl.GeoJSONSource | undefined;
+  if (!src) return;
+  const n = closed ? corners.length : 0;
+  const features = Array.from({ length: n }, (_, i) => ({
+    type: 'Feature' as const,
+    properties: { sel: roadTicks[i] ? 1 : 0 },
+    geometry: { type: 'LineString' as const, coordinates: [corners[i], corners[(i + 1) % n]] },
+  }));
+  src.setData({ type: 'FeatureCollection', features } as FC);
+  edgeMarkers.forEach((m) => m.remove());
+  edgeMarkers = Array.from({ length: n }, (_, i) => {
+    const a = corners[i], b = corners[(i + 1) % n];
+    const el = document.createElement('div');
+    el.textContent = String(i + 1);
+    el.style.cssText = `pointer-events:none;width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center;font:600 12px sans-serif;color:#fff;background:${roadTicks[i] ? PLOT_COLOUR : '#6b7280'}`;
+    return new maplibregl.Marker({ element: el }).setLngLat([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]).addTo(map);
+  });
+}
+
+function segDist(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): number {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)) : 0;
+  return Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y);
+}
+
+// Index of the plot edge nearest to a screen point, or -1 if none is within ROAD_HIT_PX.
+function nearestEdge(p: { x: number; y: number }): number {
+  let best = -1, bestD = ROAD_HIT_PX;
+  corners.forEach((c, i) => {
+    const d = segDist(p, map.project(c), map.project(corners[(i + 1) % corners.length]));
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+
 function metricRing(): Pt[] | null {
   if (corners.length < 3) return null;
   const o = origin();
@@ -152,11 +199,11 @@ function updatePlotInfo(metric: Pt[] | null, res: Result | null) {
     zone,
     `${area}${metric.length} vertices`,
   ].map((s) => `<div>${s}</div>`).join('');
-  const roadIdx = roadSelect.value === '' ? -1 : Number(roadSelect.value);
+  const roadIdx = roadIdxs();
   rm.innerHTML = [
     widthSource() === 'osm' ? 'OSM width tag = carriageway only, overridden by user' : '',
-    roadIdx < 0
-      ? '⚠ No public road edge selected: pick the plot edge that faces the road'
+    roadIdx.length === 0
+      ? '⚠ No public road edge ticked: tick the plot edge(s) that face the road'
       : res ? `Frontage (derived): ${res.frontageLength.toFixed(1)} m · public road ✓` : '',
   ].filter(Boolean).map((s) => `<div>${s}</div>`).join('');
 }
@@ -166,7 +213,7 @@ function buildInput(): Input | null {
   if (!metric) return null;
   const edges = metric.map((_, i) => ({
     id: `e${i}`,
-    class: (i === Number(roadSelect.value) ? 'road' : 'side') as 'road' | 'side',
+    class: (roadTicks[i] ? 'road' : 'side') as 'road' | 'side',
     openings: true,
   }));
   return {
@@ -182,6 +229,7 @@ function render() {
   const input = buildInput();
   const metric = metricRing();
   const zoneOk = inZone(corners);
+  drawEdges();
   if (!input || !zoneOk) {
     updatePlotInfo(metric, null);
     drawOverlays(null);
@@ -249,7 +297,8 @@ function renderFloors(res: Result, d: Design | undefined) {
 }
 
 function setRoadPlaceholder() {
-  setRoadOptions(corners.length);
+  roadTicks = corners.map((_, i) => i === 0);
+  buildRoadChecks();
 }
 
 map.on('load', () => {
@@ -261,13 +310,24 @@ map.on('load', () => {
     paint: { 'line-color': PLOT_COLOUR, 'line-width': 2 } });
   map.addLayer({ id: 'plot-open', type: 'line', source: 'plot', filter: ['==', ['geometry-type'], 'LineString'],
     paint: { 'line-color': PLOT_COLOUR, 'line-width': 2, 'line-dasharray': [2, 2] } });
+  map.addSource('plot-edges', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'plot-edges', type: 'line', source: 'plot-edges',
+    paint: { 'line-color': PLOT_COLOUR, 'line-width': ['case', ['==', ['get', 'sel'], 1], 6, 1], 'line-opacity': ['case', ['==', ['get', 'sel'], 1], 1, 0.5] } });
   map.addLayer({ id: 'plot-points', type: 'circle', source: 'plot', filter: ['==', ['geometry-type'], 'Point'],
     paint: { 'circle-radius': 4, 'circle-color': PLOT_COLOUR } });
   render();
 });
 
 map.on('click', (e: maplibregl.MapMouseEvent) => {
-  if (closed) return;
+  if (closed) {
+    const i = nearestEdge(e.point);
+    if (i >= 0) {
+      roadTicks[i] = !roadTicks[i];
+      ($(`roadchk-${i}`) as HTMLInputElement).checked = roadTicks[i];
+      render();
+    }
+    return;
+  }
   const c: [number, number] = [e.lngLat.lng, e.lngLat.lat];
   if (corners.length >= 3) {
     // close if the click is near the first corner
@@ -382,7 +442,6 @@ $('clear').addEventListener('click', () => {
 });
 
 rowInput.addEventListener('input', render);
-roadSelect.addEventListener('change', render);
 for (const k of Object.keys(RULE_GROUPS)) $(`tg-${k}`).addEventListener('change', render);
 $('designs').addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');

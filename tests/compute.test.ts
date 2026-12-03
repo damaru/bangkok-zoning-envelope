@@ -4,6 +4,7 @@ import { compute } from '../src/compute';
 import type { Input } from '../src/compute/types';
 import rules from './fixtures/rules-mock.json';
 import type { RulesFile } from '../src/compute/rules';
+import { deriveFrontageLength } from '../src/compute/sizeclass';
 
 const R = rules as unknown as RulesFile;
 // Rectangle plot 40 m x 30 m, road on the bottom edge (edge 'r'), others side/rear.
@@ -65,5 +66,23 @@ describe('compute prototype (mock rules)', () => {
     const b = compute(input(12), R);
     expect(a.designs.map((d) => d.totalGfa)).toEqual(b.designs.map((d) => d.totalGfa));
     expect(a.heightCap).toBe(b.heightCap);
+  });
+});
+
+describe('multiple road edges', () => {
+  const two = [
+    { id: 'r', class: 'road' as const, openings: true },
+    { id: 's1', class: 'side' as const, openings: true },
+    { id: 'b', class: 'road' as const, openings: true },
+    { id: 's2', class: 'side' as const, openings: true },
+  ];
+  it('derives frontage as the sum of both road edge lengths (40 + 40)', () => {
+    expect(deriveFrontageLength(plot, ['road', 'side', 'road', 'side'])).toBeCloseTo(80, 6);
+  });
+  it('compute accepts two road edges: frontage 80 m, no road-frontage fail', () => {
+    const res = compute({ ...input(12), edges: two }, R);
+    expect(res.frontageLength).toBeCloseTo(80, 6);
+    expect(res.checklist.some((r) => r.ruleId === 'road-frontage')).toBe(false);
+    expect(res.sizeClass).not.toBeNull();
   });
 });
