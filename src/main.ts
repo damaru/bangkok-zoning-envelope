@@ -8,6 +8,7 @@ import type { RulesFile } from './compute/rules';
 import rules from './rules/bkk-residential-condo.json';
 import type Geometry from 'jsts/org/locationtech/jts/geom/Geometry.js';
 import { pointInRing, findContainingFootprint } from './place/footprint';
+import { checkPlot, signedArea, type Pt } from './compute/normalise';
 
 type Feat = { type: 'Feature'; properties: Record<string, unknown>; geometry: unknown };
 type FC = { type: 'FeatureCollection'; features: Feat[] };
@@ -20,6 +21,10 @@ maplibregl.setWorkerUrl(new URL('/maplibre-gl-worker.mjs', window.location.origi
 const CENTRE: [number, number] = [100.56052, 13.735519];
 const TIER_COLOUR: Record<Tier, string> = { low: '#bfdbfe', mid: '#60a5fa', highrise: '#2563eb' };
 const PLOT_COLOUR = '#b45309';
+// Supported zone for the demo (Bangkok ย.4 sample bbox, lng/lat). Outside it the tool shows no result.
+const ZONE = { minLng: 100.5590, maxLng: 100.5760, minLat: 13.7220, maxLat: 13.7400 }; // demo: Sukhumvit/Asok cache + Citypoint
+// Checkbox key -> engine ruleIds it controls (checklist ruleIds are prefixed with the design id).
+const RULE_GROUPS: Record<string, string[]> = { far: ['far'], osr: ['osr', 'open-space-share'], height: ['height'], size: ['size-class'] };
 
 const map = new maplibregl.Map({
   container: 'map',
@@ -103,13 +108,60 @@ function drawPlot() {
   } as FC);
 }
 
-function buildInput(): Input | null {
+function metricRing(): Pt[] | null {
   if (corners.length < 3) return null;
   const o = origin();
-  const metric = corners.map((c) => {
+  return corners.map((c) => {
     const m = lngLatToMetric(c) as [number, number];
-    return [m[0] - o[0], m[1] - o[1]] as [number, number];
+    return [m[0] - o[0], m[1] - o[1]] as Pt;
   });
+}
+
+function widthSource(): 'osm' | 'user' {
+  return 'user';
+}
+
+function inZone(ll: [number, number][]): boolean {
+  return ll.every(([x, y]) => x >= ZONE.minLng && x <= ZONE.maxLng && y >= ZONE.minLat && y <= ZONE.maxLat);
+}
+
+function hiddenRules(): Set<string> {
+  const s = new Set<string>();
+  for (const k of Object.keys(RULE_GROUPS)) {
+    if (!($(`tg-${k}`) as HTMLInputElement).checked) RULE_GROUPS[k].forEach((id) => s.add(id));
+  }
+  return s;
+}
+
+function ruleKey(id: string): string {
+  return id.slice(id.lastIndexOf(':') + 1);
+}
+
+function updatePlotInfo(metric: Pt[] | null, res: Result | null) {
+  const pm = $('plotMsg'), rm = $('roadMsg');
+  if (!metric) { pm.innerHTML = ''; rm.innerHTML = ''; return; }
+  const p = checkPlot(metric);
+  const zone = inZone(corners)
+    ? '✓ Inside supported zone (demo area, Sukhumvit / Asok)'
+    : 'Outside supported zone: no result';
+  const area = res && res.plotArea > 0 ? `Area ${res.plotArea.toFixed(0)} m² · ` : '';
+  pm.innerHTML = [
+    p ? `✗ Invalid polygon: ${p}` : '✓ Valid polygon (not self-intersecting)',
+    zone,
+    `${area}${metric.length} vertices`,
+  ].map((s) => `<div>${s}</div>`).join('');
+  const roadIdx = roadSelect.value === '' ? -1 : Number(roadSelect.value);
+  rm.innerHTML = [
+    widthSource() === 'osm' ? 'OSM width tag = carriageway only, overridden by user' : '',
+    roadIdx < 0
+      ? '⚠ No public road edge selected: pick the plot edge that faces the road'
+      : res ? `Frontage (derived): ${res.frontageLength.toFixed(1)} m · public road ✓` : '',
+  ].filter(Boolean).map((s) => `<div>${s}</div>`).join('');
+}
+
+function buildInput(): Input | null {
+  const metric = metricRing();
+  if (!metric) return null;
   const edges = metric.map((_, i) => ({
     id: `e${i}`,
     class: (i === Number(roadSelect.value) ? 'road' : 'side') as 'road' | 'side',
@@ -118,7 +170,7 @@ function buildInput(): Input | null {
   return {
     plot: metric as unknown as Input['plot'],
     edges,
-    roadWidth: { value: Number(rowInput.value) || 0, source: 'user' },
+    roadWidth: { value: Number(rowInput.value) || 0, source: widthSource() },
     buildingType: 'condo',
     toggles: {},
   };
@@ -126,16 +178,28 @@ function buildInput(): Input | null {
 
 function render() {
   const input = buildInput();
-  if (!input) {
+  const metric = metricRing();
+  const zoneOk = inZone(corners);
+  if (!input || !zoneOk) {
+    updatePlotInfo(metric, null);
     drawOverlays(null);
     $('results').innerHTML = '';
-    $('status').textContent = corners.length ? `Corners: ${corners.length} (need at least 3)` : 'Draw a plot or load the demo.';
+    $('status').textContent = !input
+      ? (corners.length ? `Corners: ${corners.length} (need at least 3)` : 'Draw a plot or load the demo.')
+      : 'Outside supported zone: no result.';
+    if (!input) $('live').textContent = '';
+    $('live').textContent = '';
     return;
   }
+  const t0 = performance.now();
   const res = compute(input, R);
+  const ms = performance.now() - t0;
+  $('live').textContent = `Live: recomputed in ${ms.toFixed(1)} ms · no reload`;
+  updatePlotInfo(metric, res);
   drawOverlays(res);
   $('status').textContent = `Plot area ${(res.checklist.length ? '' : '')}${res.sizeClass ? `class ${res.sizeClass}` : 'no size class'}; height cap ${res.heightCap === null ? 'none' : res.heightCap.toFixed(1) + ' m'}`;
-  const rows = res.checklist.map((r) =>
+  const hidden = hiddenRules();
+  const rows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) =>
     `<tr><td>${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
   const designs = res.designs.map((d) =>
     `<li><b>${d.id}</b>: ${d.floors} floors, GFA ${d.totalGfa.toFixed(0)} m², band ${d.band}</li>`).join('');
@@ -281,3 +345,4 @@ $('clear').addEventListener('click', () => {
 
 rowInput.addEventListener('input', render);
 roadSelect.addEventListener('change', render);
+for (const k of Object.keys(RULE_GROUPS)) $(`tg-${k}`).addEventListener('change', render);

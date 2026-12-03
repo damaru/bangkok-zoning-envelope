@@ -50,6 +50,10 @@
     .unverified { color: #92400e; font-weight: 700; } .pass { color: #15803d; font-weight: 700; } .fail { color: #dc2626; font-weight: 700; }
     .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
     #results .notice { margin-top: 10px; }
+    #plotMsg, #roadMsg { font-size: 12px; color: #334155; margin-top: 6px; }
+    #plotMsg div, #roadMsg div { margin: 2px 0; }
+    #live { font-size: 12px; color: #15803d; font-weight: 700; margin: 0 0 6px; min-height: 16px; }
+    .tg { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 12px; color: #334155; }
   </style>
 </head>
 <body>
@@ -73,13 +77,23 @@
       <input id="place" type="text" placeholder="e.g. Citypoint Hotel" />
       <button id="findPlace" type="button">Select building at place</button>
       <div id="status"></div>
+      <div id="plotMsg"></div>
     </section>
     <section class="sec">
       <h2><i>2</i>Road it faces</h2>
-      <label for="row">Road width (right-of-way, m)</label>
+      <label for="row">Right-of-way width W (m)</label>
       <input id="row" type="number" value="10" min="0" step="0.5" />
       <label for="roadEdge">Road edge (which plot edge faces the road)</label>
       <select id="roadEdge"></select>
+      <div id="roadMsg"></div>
+    </section>
+    <section class="sec">
+      <h2><i>3</i>Rules</h2>
+      <p>Untick a rule to hide its checklist rows. Results recompute on every change.</p>
+      <label class="tg"><input id="tg-far" type="checkbox" checked /> FAR (GFA limit)</label>
+      <label class="tg"><input id="tg-osr" type="checkbox" checked /> Open space ratio</label>
+      <label class="tg"><input id="tg-height" type="checkbox" checked /> Height cap (road plane)</label>
+      <label class="tg"><input id="tg-size" type="checkbox" checked /> Size class from road width</label>
     </section>
     <div class="notice"><b>Prototype.</b> Rules are mostly placeholders for zone ย.4 (unverified). Indicative only, not a legal opinion.</div>
   </aside>
@@ -88,6 +102,7 @@
 
   <aside id="right">
     <div class="lbl">Applicable rules</div>
+    <div id="live"></div>
     <div id="results"></div>
     <div class="lbl" style="margin-top: 18px">Concept designs</div>
     <div id="designs" class="cards"></div>

@@ -16,7 +16,7 @@ const TIERS: Tier[] = ['low', 'mid', 'highrise'];
 
 const emptyResult = (notes: string[], rows: ChecklistRow[] = []): Result => ({
   envelopes: { low: null, mid: null, highrise: null },
-  heightCap: null, sizeClass: null, designs: [], checklist: rows, notes,
+  heightCap: null, sizeClass: null, plotArea: 0, frontageLength: 0, designs: [], checklist: rows, notes,
 });
 
 export function compute(input: Input, r: RulesFile): Result {
@@ -38,6 +38,7 @@ export function compute(input: Input, r: RulesFile): Result {
   const W = input.roadWidth.value;
   const plotArea = plotGeometry(norm.ring).getArea();
 
+  const frontageLength = deriveFrontageLength(norm.ring, classes);
   const roadIdx = classes.map((c, i) => (c === 'road' ? i : -1)).filter((i) => i >= 0);
   if (roadIdx.length === 0) {
     return emptyResult([...notes, 'No road frontage: a public road is required'], [
@@ -68,13 +69,13 @@ export function compute(input: Input, r: RulesFile): Result {
   const heightCap = r.roadPlane.slope * (W + dist) + r.roadPlane.datum;
 
   // size class
-  const sc = sizeClassFor(W, deriveFrontageLength(norm.ring, classes), r);
+  const sc = sizeClassFor(W, frontageLength, r);
   const sizeClass = sc ? sc.id : null;
   if (W < r.minRoadWidthToBuild || !sizeClass) {
     return { ...emptyResult([...notes, `Road width ${W} m is below the minimum ${r.minRoadWidthToBuild} m`], [
       { ruleId: 'road-width', label: 'Minimum road width', result: 'fail',
         numbers: `${W} m vs ${r.minRoadWidthToBuild} m`, baseline: 'property_line', sourceId: 'MOCK' },
-    ]), heightCap, sizeClass: null, envelopes: envelopes as Result['envelopes'] };
+    ]), heightCap, sizeClass: null, envelopes: envelopes as Result['envelopes'], plotArea, frontageLength };
   }
 
   const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r).designs;
@@ -95,5 +96,5 @@ export function compute(input: Input, r: RulesFile): Result {
     d.coverage = d.groundFootprint / plotArea;
     d.openSpace = plotArea - d.groundFootprint;
   }
-  return { envelopes: envelopes as Result['envelopes'], heightCap, sizeClass, designs, checklist, notes };
+  return { envelopes: envelopes as Result['envelopes'], heightCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
 }

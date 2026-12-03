@@ -19,6 +19,11 @@ const input = (w: number, p = plot): Input => ({
 });
 
 describe('compute prototype (mock rules)', () => {
+  it('reports plot area from the engine: 40 x 30 rectangle is 1200 m2', () => {
+    const res = compute(input(12), R);
+    expect(res.plotArea).toBeCloseTo(1200, 6);
+  });
+
   it('builds two designs for a 12 m road', () => {
     const res = compute(input(12), R);
     expect(res.designs.length).toBe(2);

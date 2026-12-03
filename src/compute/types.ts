@@ -63,6 +63,8 @@ export interface Result {
   envelopes: Record<Tier, EnvelopeGeometry>;
   heightCap: number | null; // metres; null = no height cap
   sizeClass: string | null;
+  plotArea: number; // m², plot polygon area from the engine (0 when invalid or empty)
+  frontageLength: number; // m, derived road frontage (0 when invalid or empty)
   designs: Design[];
   checklist: ChecklistRow[];
   notes: string[];
