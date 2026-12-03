@@ -35,7 +35,7 @@
     label { display: block; margin: 6px 0 3px; font-size: 12px; color: #334155; }
     .row-inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
     .row-inline label { margin: 0; }
-    #row { width: 90px; flex: none; height: 26px; padding: 2px 6px; }
+    #row, #floors-in { width: 90px; flex: none; height: 26px; padding: 2px 6px; }
 
     input, select, button { font: inherit; }
     input[type=text], input[type=number], select { width: 100%; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1f2937; }
@@ -129,6 +129,10 @@
         <option value="residence">Residence</option>
         <option value="utility">Public utility</option>
       </select>
+      <div class="row-inline">
+        <label for="floors-in">Floors (max)</label>
+        <input id="floors-in" type="number" min="1" step="1" />
+      </div>
     </section>
     <div class="notice"><b>Prototype.</b> Rules are mostly placeholders for zone ย.4 (unverified). Indicative only, not a legal opinion.</div>
   </aside>

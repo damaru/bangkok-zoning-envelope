@@ -106,17 +106,10 @@ export function compute(input: Input, r0: RulesFile): Result {
     ]), heightCap, sizeClass: null, envelopes: envelopes as Result['envelopes'], plotArea, frontageLength };
   }
 
-  const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r).designs;
-  const designs = built.flatMap((d) => {
-    const maxGfa = Math.min(designGfaCap(d.groundFootprint, plotArea, r), sc?.maxGfa ?? Infinity);
-    const capped = capDesign(d, { maxGfa });
-    if (capped) {
-      if (capped.floors < d.floors) notes.push(`${d.id} reduced from ${d.floors} to ${capped.floors} floors to meet FAR/OSR`);
-      return [capped];
-    }
-    notes.push(`${d.id} dropped: no floor fits the FAR/OSR/size-class GFA cap`);
-    return [];
-  });
+  const capFn = (d: Design) => capDesign(d, { maxGfa: Math.min(designGfaCap(d.groundFootprint, plotArea, r), sc?.maxGfa ?? Infinity) });
+  const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r, input.maxFloors, capFn);
+  notes.push(...built.notes);
+  const designs = built.designs;
   const checklist: ChecklistRow[] = [];
   for (const d of designs) {
     const rows = designChecklist(d, plotArea, heightCap, sizeClass, r);

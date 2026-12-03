@@ -33,6 +33,7 @@ export interface Input {
   roadWidth: RoadWidth;
   buildingType: string;
   toggles: Record<string, boolean>;
+  maxFloors?: number; // user cap on floors; absent = no user cap (height cap only)
 }
 
 /** One line of the compliance checklist, tied to a rule and its source. */

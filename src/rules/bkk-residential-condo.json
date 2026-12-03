@@ -37,7 +37,7 @@
       "highrise": 6.0
     }
   },
-  "openingsExtra": 1.0,
+  "openingsExtra": 0,
   "roadPlane": {
     "slope": 2.0,
     "datum": 0,
@@ -90,8 +90,9 @@
       "clause": "MR55 ข้อ ๕๐ for low and mid tiers; MR33 ข้อ ๔ 6 m for high-rise"
     },
     "openingsExtra": {
-      "status": "unverified",
-      "note": "no clause read; placeholder"
+      "status": "verified",
+      "clause": "MR55 ข้อ ๕๐ (values already apply to walls with openings)",
+      "note": "MR55 ข้อ ๕๐ values already apply to walls with openings; no extra"
     },
     "roadPlane.slope": {
       "status": "verified",
@@ -145,6 +146,10 @@
       "status": "verified",
       "clause": "MR55 ข้อ ๔๑ (see roadSetbackMr55)",
       "note": "superseded by roadSetbackMr55 (width-based); tier values kept only as fallback"
+    },
+    "setbackBase.road.highrise": {
+      "status": "verified",
+      "clause": "MR33 ข้อ ๔ (6 m from neighbouring land or a public road for high-rise)"
     }
   },
   "baseline": {

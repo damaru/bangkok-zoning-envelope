@@ -20,49 +20,82 @@ export function designGfaCap(groundFootprint: number, plotArea: number, r: Rules
   return Number.isNaN(cap) ? far : cap;
 }
 
+export type CapFn = (d: Design) => Design | null;
+type Kind = 'slab' | 'tower';
+
+// Design of one kind on the envelope of a tier, with a given floor count; null when it cannot be built.
+function build(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, Geometry | null>, r: RulesFile):
+  { d: Design; fp: Geometry } | null {
+  const env = envelopes[tier];
+  if (!env) return null;
+  if (kind === 'slab') {
+    const a = env.getArea();
+    return {
+      d: { id: 'slab-midrise', band: tier, floors, floorHeight: r.floorHeight,
+        perFloorArea: Array(floors).fill(a), totalGfa: a * floors, groundFootprint: a, coverage: 0, openSpace: 0 },
+      fp: env,
+    };
+  }
+  if (floors <= r.podiumFloors) return null;
+  const tower = inset(env, r.towerInset);
+  if (!tower) return null;
+  const podiumA = env.getArea();
+  const towerA = tower.getArea();
+  const per: number[] = [];
+  for (let i = 0; i < floors; i++) per.push(i < r.podiumFloors ? podiumA : towerA);
+  return {
+    d: { id: 'tower-on-podium', band: tier, floors, floorHeight: r.floorHeight,
+      perFloorArea: per, totalGfa: per.reduce((s, x) => s + x, 0), groundFootprint: podiumA, coverage: 0, openSpace: 0 },
+    fp: env,
+  };
+}
+
+// Cap, then re-band from the real height; if the band drops, rebuild on that tier's (larger) envelope and cap again.
+// Band only falls as floors fall, so at most 3 passes reach a fixed point (one per tier).
+function settle(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, Geometry | null>, r: RulesFile,
+  capFn: CapFn): { d: Design; fp: Geometry } | 'dropped' | null {
+  let t = tier;
+  for (let pass = 0; pass < 3; pass++) {
+    const b = build(kind, t, floors, envelopes, r);
+    if (!b) return null;
+    const c = capFn(b.d);
+    if (!c) return 'dropped';
+    const band = tierOfHeight(c.floors * r.floorHeight, r);
+    if (band === t) return { d: { ...c, band }, fp: b.fp };
+    t = band;
+  }
+  return null;
+}
+
 // slab-midrise: floors of one footprint up to the height cap.
 // tower-on-podium: podium floors on the band envelope, tower floors on an inset envelope.
+// capFn applies the GFA/FAR/OSR caps per design; returned designs are capped and banded by their real height.
 export function buildDesigns(
   envelopes: Record<Tier, Geometry | null>,
   heightCap: number,
   r: RulesFile,
-): { designs: Design[]; footprints: Record<string, Geometry> } {
+  userMax?: number,
+  capFn: CapFn = (d) => d,
+): { designs: Design[]; footprints: Record<string, Geometry>; notes: string[] } {
   const designs: Design[] = [];
   const footprints: Record<string, Geometry> = {};
-  const maxFloors = Math.floor(heightCap / r.floorHeight);
-  if (maxFloors < 1) return { designs, footprints };
+  const notes: string[] = [];
+  const capFloors = Math.floor(heightCap / r.floorHeight);
+  const maxFloors = userMax !== undefined && Number.isFinite(userMax) ? Math.min(capFloors, Math.floor(userMax)) : capFloors;
+  if (maxFloors < 1) return { designs, footprints, notes };
 
-  // slab
-  const slabFloors = maxFloors;
-  const slabBand = tierOfHeight(slabFloors * r.floorHeight, r);
-  const slabEnv = envelopes[slabBand];
-  if (slabEnv) {
-    const a = slabEnv.getArea();
-    designs.push({
-      id: 'slab-midrise', band: slabBand, floors: slabFloors, floorHeight: r.floorHeight,
-      perFloorArea: Array(slabFloors).fill(a), totalGfa: a * slabFloors,
-      groundFootprint: a, coverage: 0, openSpace: 0,
-    });
-    footprints['slab-midrise'] = slabEnv;
-  }
-
-  // tower-on-podium
-  const tBand = tierOfHeight(maxFloors * r.floorHeight, r);
-  const tEnv = envelopes[tBand];
-  if (tEnv && maxFloors > r.podiumFloors) {
-    const tower = inset(tEnv, r.towerInset);
-    if (tower) {
-      const podiumA = tEnv.getArea();
-      const towerA = tower.getArea();
-      const per: number[] = [];
-      for (let i = 0; i < maxFloors; i++) per.push(i < r.podiumFloors ? podiumA : towerA);
-      designs.push({
-        id: 'tower-on-podium', band: tBand, floors: maxFloors, floorHeight: r.floorHeight,
-        perFloorArea: per, totalGfa: per.reduce((s, x) => s + x, 0),
-        groundFootprint: podiumA, coverage: 0, openSpace: 0,
-      });
-      footprints['tower-on-podium'] = tEnv;
+  const start = tierOfHeight(maxFloors * r.floorHeight, r);
+  for (const kind of ['slab', 'tower'] as Kind[]) {
+    const s = settle(kind, start, maxFloors, envelopes, r, capFn);
+    if (s === null) continue;
+    const id = kind === 'slab' ? 'slab-midrise' : 'tower-on-podium';
+    if (s === 'dropped') {
+      notes.push(`${id} dropped: no floor fits the FAR/OSR/size-class GFA cap`);
+      continue;
     }
+    if (s.d.floors < maxFloors) notes.push(`${id} reduced from ${maxFloors} to ${s.d.floors} floors to meet FAR/OSR`);
+    designs.push(s.d);
+    footprints[id] = s.fp;
   }
-  return { designs, footprints };
+  return { designs, footprints, notes };
 }

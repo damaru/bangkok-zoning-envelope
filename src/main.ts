@@ -96,6 +96,7 @@ let last: Result | null = null;
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const rowInput = $('row') as HTMLInputElement;
+const floorsInput = $('floors-in') as HTMLInputElement;
 let roadTicks: boolean[] = [];           // per plot edge: faces a public road
 let edgeMarkers: maplibregl.Marker[] = [];
 const ROAD_HIT_PX = 18;                  // edge click target, screen px from the segment
@@ -367,12 +368,14 @@ function buildInput(): Input | null {
     class: (roadTicks[i] ? 'road' : 'side') as 'road' | 'side',
     openings: true,
   }));
+  const fl = Number(floorsInput.value);
   return {
     plot: metric as unknown as Input['plot'],
     edges,
     roadWidth: { value: Number(rowInput.value) || 0, source: widthSource() },
     buildingType: buildingType(),
     toggles: {},
+    ...(floorsInput.value.trim() !== '' && Number.isFinite(fl) && fl >= 1 ? { maxFloors: Math.floor(fl) } : {}),
   };
 }
 
@@ -422,6 +425,11 @@ function render() {
   const res = compute(input, R);
   last = res;
   const ms = performance.now() - t0;
+  if (res.heightCap !== null) {
+    const capF = Math.max(1, Math.floor(res.heightCap / R.floorHeight));
+    floorsInput.max = String(capF);
+    if (!floorsInput.dataset.touched) floorsInput.value = String(capF);
+  }
   $('live').textContent = `Live: recomputed in ${ms.toFixed(1)} ms · no reload`;
   updatePlotInfo(metric, res);
   drawOverlays(res);
@@ -441,8 +449,8 @@ function renderResults(res: Result) {
   const rows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) =>
     `<tr class="${rowCls(r.numbers)}"><td title="${ruleSource(ruleKey(r.ruleId), VER)}">${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
   $('results').innerHTML = `
-    <h3>Notes</h3><ul>${res.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
     <h3>Checklist</h3><table class="rules"><tr><th>Rule</th><th>Value</th><th>Numbers</th></tr>${rows}${setbackRows(res)}</table>
+    <h3>Notes</h3><ul>${res.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
     <div class="notice">Indicative only, not a legal opinion.</div>`;
 }
 
@@ -486,7 +494,7 @@ function renderFloors(res: Result, d: Design | undefined) {
   const cov = res.plotArea > 0 ? ((d.groundFootprint / res.plotArea) * 100).toFixed(0) : '—';
   $('floors').innerHTML = `
     <div class="lbl" style="margin-top: 18px">Floor areas</div>
-    <div class="ds">${d.id}</div>
+    <div class="ds">${d.id} · ${d.floors} floors selected${floorsInput.value.trim() ? ` (max ${floorsInput.value})` : ''}</div>
     <table class="rules floors"><tr><th>Floor</th><th>Footprint (m²)</th><th>Area (m²)</th></tr>${body}
       <tr><td><b>Total GFA</b></td><td></td><td><b>${d.totalGfa.toFixed(1)}</b></td></tr></table>
     <p class="ds">FAR used ${far} of ${R.far.toFixed(2)} · coverage ${cov}%</p>`;
@@ -645,6 +653,8 @@ $('clear').addEventListener('click', () => {
 
 rowInput.addEventListener('input', render);
 document.querySelector<HTMLSelectElement>('#btype')?.addEventListener('change', render);
+floorsInput.addEventListener('change', () => { floorsInput.dataset.touched = '1'; render(); });
+floorsInput.addEventListener('input', () => { floorsInput.dataset.touched = '1'; render(); });
 for (const k of Object.keys(RULE_GROUPS)) $(`tg-${k}`).addEventListener('change', render);
 const pickDesign = (e: Event) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');

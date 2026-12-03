@@ -37,7 +37,7 @@
       "highrise": 6.0
     }
   },
-  "openingsExtra": 1.0,
+  "openingsExtra": 0,
   "roadPlane": {
     "slope": 2.0,
     "datum": 0,

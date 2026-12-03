@@ -4,7 +4,10 @@ import type { EdgeClass, Tier } from './types';
 import type { Baseline, RulesFile } from './rules';
 
 export function setbackFor(cls: EdgeClass, tier: Tier, openings: boolean, r: RulesFile, W = 0, baseline: Baseline = r.baseline[cls]): number {
-  if (cls === 'road' && r.roadSetbackMr55) return mr55RoadSetback(W, r.roadSetbackMr55);
+  if (cls === 'road' && r.roadSetbackMr55) {
+    const m = mr55RoadSetback(W, r.roadSetbackMr55);
+    return tier === 'highrise' ? Math.max(m, r.setbackBase.road.highrise) : m;
+  }
   const d = r.setbackBase[cls][tier] + (openings ? r.openingsExtra : 0);
   if (cls !== 'road' || baseline !== 'road_centreline') return d;
   return Math.max(0, d - W / 2);
