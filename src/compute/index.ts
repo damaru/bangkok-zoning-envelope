@@ -9,6 +9,7 @@ import { buildDesigns, designGfaCap } from './designs';
 import { designChecklist } from './checklist';
 import { capDesign } from './sizeclass';
 import { sizeClassFor, deriveFrontageLength } from './sizeclass';
+import { highRiseAccess } from './access';
 import { BUILDING_TYPES, type BuildingTypeId } from './buildingTypes';
 import DistanceOp from 'jsts/org/locationtech/jts/operation/distance/DistanceOp.js';
 import Coordinate from 'jsts/org/locationtech/jts/geom/Coordinate.js';
@@ -94,7 +95,12 @@ export function compute(input: Input, r0: RulesFile): Result {
     ]);
   }
   const dist = Math.min(...roadSegs.map((s) => DistanceOp.distance(env0, s)));
-  const heightCap = r.roadPlane.slope * (W + dist) + r.roadPlane.datum;
+  let heightCap = r.roadPlane.slope * (W + dist) + r.roadPlane.datum;
+  const acc = highRiseAccess(frontageLength, W, plotArea, r);
+  if (acc && !acc.ok) {
+    heightCap = Math.min(heightCap, r.bands.highrise - 0.01);
+    notes.push(`High-rise access test failed (MR33 ข้อ ๒, unverified): height capped below ${r.bands.highrise} m`);
+  }
 
   // size class
   const sc = sizeClassFor(W, frontageLength, r);
@@ -117,6 +123,12 @@ export function compute(input: Input, r0: RulesFile): Result {
     checklist.push(...[...rows, ...extra].map((row) => ({ ...row, ruleId: `${d.id}:${row.ruleId}` })));
     d.coverage = d.groundFootprint / plotArea;
     d.openSpace = plotArea - d.groundFootprint;
+  }
+  if (acc) {
+    const word = acc.ok ? 'would pass' : 'would fail';
+    checklist.push({ ruleId: 'highrise-access', label: 'High-rise access (MR33 ข้อ ๒)', result: 'unverified',
+      numbers: `frontage ${acc.frontage.toFixed(1)} m vs ${acc.minFrontage} m; road ${acc.width} m vs ${acc.minWidth} m: ${word} (rule unverified)`,
+      baseline: 'property_line', sourceId: 'MR33' });
   }
   return { envelopes: envelopes as Result['envelopes'], heightCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
 }

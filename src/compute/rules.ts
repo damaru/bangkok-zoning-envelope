@@ -28,6 +28,16 @@ export interface RulesFile {
   minRoadWidthToBuild: number;
   sizeClasses: { id: string; minRoadWidth: number; minFrontage?: number; maxGfa?: number }[];
   roadSetbackMr55?: { under10CentreM: number; fractionOfWidth: number; over20M: number };
+  highRiseAccess?: HighRiseAccessRule;
+}
+
+export interface HighRiseAccessRule {
+  minFrontage: number;
+  minRoadWidth: number;
+  minRoadWidthOver30000: number;
+  plotAreaThreshold: number;
+  status?: Status;
+  note?: string;
 }
 
 // Band of a height h (metres) under the rules' inclusivity.

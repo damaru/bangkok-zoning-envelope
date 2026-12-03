@@ -50,6 +50,14 @@
     "frontage": "widest"
   },
   "minRoadWidthToBuild": 0,
+  "highRiseAccess": {
+    "minFrontage": 12,
+    "minRoadWidth": 10,
+    "minRoadWidthOver30000": 18,
+    "plotAreaThreshold": 30000,
+    "status": "unverified",
+    "note": "MR33 ข้อ ๒ as read in research notes; confirm against primary text"
+  },
   "sizeClasses": [
     {
       "id": "ordinary",
@@ -59,10 +67,19 @@
     {
       "id": "large",
       "minRoadWidth": 10,
+      "minFrontage": 12,
       "maxGfa": 10000
     }
   ],
   "verification": {
+    "highRiseAccess": {
+      "status": "unverified",
+      "note": "MR33 ข้อ ๒ as read in research notes; confirm against primary text"
+    },
+    "sizeClasses.minFrontage": {
+      "status": "unverified",
+      "note": "BMA2556 ข้อ ๓๖ frontage minimum 12 m for the large class, read in research notes only"
+    },
     "far": {
       "status": "verified",
       "clause": "BMA2556 ข้อ ๑๑ วรรคสาม (๑)"
