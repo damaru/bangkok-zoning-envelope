@@ -1,7 +1,7 @@
 # Architecture: Bangkok Zoning Envelope Tool (as built)
 
-Status: describes the code at commit `8c0609e`, plus the uncommitted edits to `src/main.ts` and `index.html` (2026-12-03).
-Checks at the time of writing: `vitest` 125/125 pass, `tsc --noEmit` clean.
+Status: describes the code at commit `5a27b22` (2026-12-03). Nothing uncommitted that affects the description.
+Checks at the time of writing: `vitest` 224/224 pass on two consecutive full runs, `tsc --noEmit` clean, `check-rules` OK.
 Related: spec `docs/specs/bangkok-zoning-envelope.md` (v3), plan `docs/plans/bangkok-zoning-envelope.md` (v3), decisions `docs/decisions.md`, rules research `research-docs/bangkok-zoning-data-findings.md`, data sources `docs/data/SOURCES.md`.
 
 This document records what the code does today, not what the plan intends. Where the two differ, §8 lists the gaps and §9 lists the review findings in order of severity.
@@ -72,7 +72,7 @@ It renders these in 3D on the map, in a plan SVG, in a section SVG and in tables
 | `src/rules/mock-assumed.json` | Earlier mock rules | Unused by the app |
 | `src/store.ts`, `src/data/overpass.ts`, `src/map/{map,draw,layers3d}.ts`, `src/ui/panels.ts` | Plan placeholders, `export {}` | **Empty stubs** |
 | `scripts/check-rules.ts` | Build-time schema check of the rules file (`npm run build`) | Implemented |
-| `tests/*.test.ts`, `tests/fixtures/rules-*.json` | Vitest, fixture rule sets (`rules-y4`, `rules-incl-ge`, `rules-incl-gt`, `rules-mock`) | 15 files, 125 tests |
+| `tests/*.test.ts`, `tests/fixtures/rules-*.json` | Vitest, fixture rule sets (`rules-y4`, `rules-incl-ge`, `rules-incl-gt`, `rules-mock`) | 28 files, 224 tests |
 | `public/data/*.geojson` | Cached OSM buildings and roads for the demo area; Citypoint extract | Data (ODbL) |
 | `public/maplibre-gl-worker.mjs` | MapLibre worker, served unbundled (`setWorkerUrl`) | Vendored |
 
@@ -173,10 +173,10 @@ Attribution for OSM and ODbL comes from the MapLibre attribution control only.
 |---|---|
 | Road-width height **plane**, sampled per point, minimum over frontages, `widest`/`nearest` | One scalar cap from the low-tier envelope's nearest point. `height.ts` plane functions unused; `frontage` ignored; one W for every road edge |
 | `bandScope: part` | Not reachable: compute always uses the whole-building band |
-| Toggles switch rules off in the engine (FR7) | `input.toggles` is always `{}` and the engine ignores it. UI toggles only hide checklist rows |
+| Toggles switch rules off in the engine (FR7) | Fixed (E4): checkbox states reach `compute`; a switched-off FAR, OSR, height or size rule skips its cap and adds a note |
 | Edge classes road/side/rear/waterway, openings per edge with UI | Only road/side; openings always `true`; no UI |
 | Envelope too small for any design (req 15b) | Not distinguished. Designs shrink to 1 floor or are dropped with a note |
-| Per-design floor footprints (tower vs podium) in 3D and in the plan | 3D and plan draw the band envelope only; tower-on-podium renders as one block |
+| Per-design floor footprints (tower vs podium) in 3D and in the plan | Fixed for 3D (U1): podium and tower use the engine's fitted footprints (`Result.footprints`). Plan view still draws the band envelope |
 | `store.ts`, `map/*`, `ui/panels.ts`, `data/overpass.ts` modules | Stubs; logic lives in `main.ts` |
 | Overpass context within 300 m of any plot | Fixed cached extract for the demo bbox; Overpass used only for place search |
 | Zone lookup from the location | Hard-coded lng/lat bbox |
@@ -257,13 +257,17 @@ Probe used: a 50 × 50 m square with one road edge, condo, production rules.
 - `npm run build`: rules check, then `tsc --noEmit`, then `vite build` into `dist/`. MapLibre is excluded from pre-bundling, and its worker is served from `public/` via `setWorkerUrl`.
 - Static deploy of `dist/` plus `public/data` (Vercel, Netlify or Pages). No secrets or keys are needed.
 
-## 12. Recommended order of fixes
+## 12. Status of the fix order
 
-1. R1 + R2: road setback for high-rise; remove `openingsExtra`. These are small rules-file and `setbackFor` changes; add fixture tests.
-2. E1: recompute the band after capping, plus tests for "3.2 m slab is low band" and "16 m tower is mid band".
-3. R3: open-space basis by band, and a footprint cap in `buildDesigns`, so designs pass their own open-space row.
-4. E4: wire toggles into the engine (spec FR7 criterion).
-5. E3 + U1: keep two distinct designs at low heights, and output per-floor footprints for the 3D and plan views.
-6. E2 / C2: per-design road-plane cap via `height.ts`.
-7. R4, R5: per-threshold inclusivity, and MR33 high-rise access with ข้อ ๓๖ frontage.
-8. C1, C3, U4: split `main.ts`, delete stubs and the unused mock rules.
+All items from the original order are done or recorded as known limits:
+
+1. R1, R2 (high-rise road setback; openings not double-counted): fixed.
+2. E1 (band recomputed after capping): fixed.
+3. R3 (open-space basis by band; footprint cap): fixed, status unverified.
+4. E4 (toggles reach the engine): fixed.
+5. E3 and U1 (distinct designs at low heights; per-design 3D footprints): fixed.
+6. E2 (height cap is one plot-level scalar): decided and documented as a known limit; a per-footprint plane is not built.
+7. R4, R5 (per-threshold inclusivity; high-rise access): fixed; the access rule stays unverified.
+8. C1 (`main.ts` size and empty module stubs), C2 (`height.ts` unused by compute), C3 (`mock-assumed.json` unused): documented as known limits. U4 (dead code) fixed.
+
+Known limits still open, see §9: E2, E5, E6, U5, U6, C1 to C4.
