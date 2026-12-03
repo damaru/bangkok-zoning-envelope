@@ -168,6 +168,85 @@ function drawDesign(res: Result | null, d?: Design) {
   src?.setData({ type: 'FeatureCollection', features } as FC);
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const VIEW = { w: 470, h: 300, pad: 12 };
+const SEC_GROUND = 276;
+const SEC_BAND_M = [9, 23];
+
+function svgNode(tag: string, attrs: Record<string, string | number>, txt?: string): SVGElement {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const k of Object.keys(attrs)) e.setAttribute(k, String(attrs[k]));
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+
+function emptySvg(svg: SVGSVGElement) {
+  svg.replaceChildren(svgNode('text', { x: 12, y: 24, 'font-size': 13, fill: '#64748b' }, 'No plan yet'));
+}
+
+function envelopeRings(g: Geometry): Pt[][] {
+  const out: Pt[][] = [];
+  for (let i = 0; i < g.getNumGeometries(); i++) {
+    const part = g.getGeometryN(i) as unknown as { getCoordinates(): { x: number; y: number }[] };
+    out.push(part.getCoordinates().map((c) => [c.x, c.y] as Pt));
+  }
+  return out;
+}
+
+function drawPlanView(res: Result | null) {
+  const svg = $('planview') as unknown as SVGSVGElement;
+  const ring = metricRing();
+  if (!res || !ring) { emptySvg(svg); return; }
+  const polys: { t: Tier; ring: Pt[] }[] = [];
+  for (const t of ['highrise', 'mid', 'low'] as Tier[]) {
+    const g = res.envelopes[t];
+    if (g) for (const r of envelopeRings(g)) polys.push({ t, ring: r });
+  }
+  const all = [ring, ...polys.map((p) => p.ring)].flat();
+  const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
+  const y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
+  const s = Math.min((VIEW.w - 2 * VIEW.pad) / Math.max(x1 - x0, 1e-9), (VIEW.h - 2 * VIEW.pad) / Math.max(y1 - y0, 1e-9));
+  const X = (x: number) => VIEW.pad + (x - x0) * s;
+  const Y = (y: number) => VIEW.h - VIEW.pad - (y - y0) * s;
+  const pts = (r: Pt[]) => r.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+  const kids: SVGElement[] = polys.map((p) => svgNode('polygon', { points: pts(p.ring), fill: TIER_COLOUR[p.t], 'fill-opacity': 0.35, stroke: TIER_COLOUR[p.t], 'stroke-width': 1 }));
+  kids.push(svgNode('polygon', { points: pts(ring), fill: 'none', stroke: PLOT_COLOUR, 'stroke-width': 1.5 }));
+  roadIdxs().forEach((i) => {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    kids.push(svgNode('line', { x1: X(a[0]), y1: Y(a[1]), x2: X(b[0]), y2: Y(b[1]), stroke: PLOT_COLOUR, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+  });
+  svg.replaceChildren(...kids);
+}
+
+function drawSectionView(res: Result | null, d?: Design) {
+  const svg = $('sectionview') as unknown as SVGSVGElement;
+  if (!res || !d) { emptySvg(svg); return; }
+  const boxH = d.floors * d.floorHeight;
+  const top = Math.max(boxH, res.heightCap ?? 0, ...SEC_BAND_M) * 1.1;
+  const s = (SEC_GROUND - 20) / top;
+  const Y = (m: number) => SEC_GROUND - m * s;
+  const bw = 140, bx = (VIEW.w - bw) / 2;
+  const kids: SVGElement[] = [
+    svgNode('line', { x1: 12, y1: SEC_GROUND, x2: VIEW.w - 12, y2: SEC_GROUND, stroke: '#475569', 'stroke-width': 2 }),
+    svgNode('rect', { x: bx, y: Y(boxH), width: bw, height: boxH * s, fill: DESIGN_COLOUR, 'fill-opacity': 0.6 }),
+    svgNode('text', { x: bx + bw / 2, y: Y(boxH) - 6, 'text-anchor': 'middle', 'font-size': 12, fill: '#0f172a' },
+      `${d.id}: ${d.floors} floors × ${d.floorHeight} m`),
+    svgNode('text', { x: 12, y: SEC_GROUND + 14, 'font-size': 11, fill: '#64748b' }, 'ground'),
+  ];
+  const bands: [number, string][] = [[SEC_BAND_M[0], 'mid band'], [SEC_BAND_M[1], 'high-rise band']];
+  for (const [m, lbl] of bands) {
+    kids.push(svgNode('line', { x1: 12, y1: Y(m), x2: VIEW.w - 12, y2: Y(m), stroke: '#2563eb', 'stroke-width': 1, 'stroke-dasharray': '4 3' }));
+    kids.push(svgNode('text', { x: 12, y: Y(m) - 4, 'font-size': 11, fill: '#2563eb' }, `${lbl} ${m} m`));
+  }
+  if (res.heightCap === null) {
+    kids.push(svgNode('text', { x: VIEW.w - 12, y: 14, 'text-anchor': 'end', 'font-size': 11, fill: '#64748b' }, 'no zone cap'));
+  } else {
+    kids.push(svgNode('line', { x1: 12, y1: Y(res.heightCap), x2: VIEW.w - 12, y2: Y(res.heightCap), stroke: '#dc2626', 'stroke-width': 2 }));
+    kids.push(svgNode('text', { x: VIEW.w - 12, y: Y(res.heightCap) - 4, 'text-anchor': 'end', 'font-size': 11, fill: '#dc2626' }, `height cap ${res.heightCap.toFixed(1)} m`));
+  }
+  svg.replaceChildren(...kids);
+}
+
 function drawPlot() {
   if (!map.getSource('plot')) return;
   const coords = closed ? [...corners, corners[0]] : corners;
@@ -306,6 +385,8 @@ function render() {
     last = null;
     $('designSel').innerHTML = '';
     drawDesign(null);
+    drawPlanView(null);
+    drawSectionView(null);
     $('status').textContent = !input
       ? (corners.length ? `Corners: ${corners.length} (need at least 3)` : 'Draw a plot or load the demo.')
       : 'Outside supported zone: no result.';
@@ -352,6 +433,8 @@ function renderDesigns(res: Result) {
     : '<div class="ds">No concept design fits the rules.</div>';
   drawDesign(res, cur);
   renderFloors(res, cur);
+  drawPlanView(res);
+  drawSectionView(res, cur);
 }
 
 function renderFloors(res: Result, d: Design | undefined) {
