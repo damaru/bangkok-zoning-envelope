@@ -3,6 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { compute } from './compute';
 import { setbackFor } from './compute/setbacks';
+import { designVolumes } from './compute/volumes';
 import { lngLatToMetric, metricToLngLat } from './compute/frame';
 import type { Design, Input, Result, Tier } from './compute/types';
 import type { RulesFile } from './compute/rules';
@@ -164,14 +165,22 @@ function tierTop(t: Tier, res: Result): number {
   return t === 'highrise' ? res.heightCap ?? TIER_TOP_M.highrise : TIER_TOP_M[t];
 }
 
-// Footprint = the band envelope of the design (prototype: per-design geometry is not in the result).
+// Footprints come from the engine (res.footprints): the podium/slab the design sits on and the engine's tower inset.
 function drawDesign(res: Result | null, d?: Design) {
   const src = map.getSource('design-3d') as maplibregl.GeoJSONSource | undefined;
-  const band = res && d ? res.envelopes[d.band] : null;
-  const features: Feat[] = band && d
-    ? geomToLngLat(band).map((poly) => ({ type: 'Feature' as const, properties: { id: d.id, h: d.floors * d.floorHeight },
-        geometry: { type: 'Polygon' as const, coordinates: [[...poly, poly[0]]] } }))
-    : [];
+  let vols: ReturnType<typeof designVolumes> = [];
+  if (res && d) {
+    if (d.id === 'tower-on-podium') {
+      const fp = res.footprints?.['tower-on-podium'];
+      if (fp) vols = designVolumes(fp.podium, fp.tower, d, R);
+    } else {
+      const fp = res.footprints?.['slab-midrise'];
+      if (fp) vols = designVolumes(fp, null, d, R);
+    }
+  }
+  const features: Feat[] = vols.flatMap((v) => geomToLngLat(v.geom).map((poly) => ({ type: 'Feature' as const,
+    properties: { id: d!.id, part: v.part, base: v.base, h: v.top },
+    geometry: { type: 'Polygon' as const, coordinates: [[...poly, poly[0]]] } })));
   src?.setData({ type: 'FeatureCollection', features } as FC);
 }
 
@@ -592,7 +601,7 @@ map.on('load', () => {
     paint: { 'fill-extrusion-color': ['get', 'colour'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.35 } });
   map.addSource('design-3d', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'design-3d', type: 'fill-extrusion', source: 'design-3d',
-    paint: { 'fill-extrusion-color': DESIGN_COLOUR, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.6 } });
+    paint: { 'fill-extrusion-color': DESIGN_COLOUR, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-opacity': 0.6 } });
   map.addLayer({ id: 'plot-line', type: 'line', source: 'plot', filter: ['==', ['geometry-type'], 'Polygon'],
     paint: { 'line-color': PLOT_COLOUR, 'line-width': 2 } });
   map.addLayer({ id: 'plot-open', type: 'line', source: 'plot', filter: ['==', ['geometry-type'], 'LineString'],

@@ -59,9 +59,16 @@ export interface Design {
   openSpace: number;
 }
 
+/** Geometry the engine built each design on: slab footprint; tower-on-podium podium and its inset tower. */
+export interface Footprints {
+  'slab-midrise'?: Geometry;
+  'tower-on-podium'?: { podium: Geometry; tower: Geometry };
+}
+
 /** Engine output: envelopes per tier, height cap, size class, designs, checklist and notes. */
 export interface Result {
   envelopes: Record<Tier, EnvelopeGeometry>;
+  footprints?: Footprints; // per design: the fitted footprint the design sits on (and its tower inset)
   heightCap: number | null; // metres; null = no height cap
   sizeClass: string | null;
   plotArea: number; // m², plot polygon area from the engine (0 when invalid or empty)

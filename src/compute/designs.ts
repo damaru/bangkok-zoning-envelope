@@ -2,7 +2,7 @@
 import type Geometry from 'jsts/org/locationtech/jts/geom/Geometry.js';
 import BufferOp from 'jsts/org/locationtech/jts/operation/buffer/BufferOp.js';
 import BufferParameters from 'jsts/org/locationtech/jts/operation/buffer/BufferParameters.js';
-import type { Design, Tier } from './types';
+import type { Design, Footprints, Tier } from './types';
 import type { RulesFile } from './rules';
 import { openSpaceBasisFor, tierOfHeight } from './rules';
 import { maxGfaFar, openSpace } from './far_osr';
@@ -85,9 +85,10 @@ function towerOf(tier: Tier, env: Geometry, r: RulesFile, memo: Memo): Geometry 
 }
 
 // Design of one kind on the envelope of a tier, with a given floor count; null when it cannot be built.
+// fp: the fitted envelope the design sits on; tower: the inset tower (tower-on-podium only).
+type Built = { d: Design; fp: Geometry; tower?: Geometry };
 function build(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, Geometry | null>, r: RulesFile,
-  plotArea: number | undefined, memo: Memo):
-  { d: Design; fp: Geometry } | null {
+  plotArea: number | undefined, memo: Memo): Built | null {
   const env = fitted(tier, envelopes, r, plotArea, memo);
   if (!env) return null;
   if (kind === 'slab') {
@@ -109,12 +110,13 @@ function build(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, G
     d: { id: 'tower-on-podium', band: tier, floors, floorHeight: r.floorHeight,
       perFloorArea: per, totalGfa: per.reduce((s, x) => s + x, 0), groundFootprint: podiumA, coverage: 0, openSpace: 0 },
     fp: env,
+    tower,
   };
 }
 
 // Cap, then re-band from the real height; if the band drops, rebuild on that tier's (larger) envelope and cap again.
 // Band only falls as floors fall, so at most 3 passes reach a fixed point (one per tier).
-type Settled = { d: Design; fp: Geometry };
+type Settled = Built | { reason: string; capped: boolean };
 
 // Returns a design only when its band equals the tier whose envelope its footprint was built on:
 // proof: a pass returns only if band === t, and fp = build(kind, t) is fitted to limit(t) (footprintLimit(t)),
@@ -122,7 +124,7 @@ type Settled = { d: Design; fp: Geometry };
 // is never kept as a label (that would pair a footprint from one tier with another tier's label), so a
 // loop that does not settle returns a reason instead of a design.
 function settle(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, Geometry | null>, r: RulesFile,
-  capFn: CapFn, plotArea: number | undefined, memo: Memo): Settled | { reason: string; capped: boolean } {
+  capFn: CapFn, plotArea: number | undefined, memo: Memo): Settled {
   let t = tier;
   for (let pass = 0; pass < 3; pass++) {
     const b = build(kind, t, floors, envelopes, r, plotArea, memo);
@@ -130,7 +132,7 @@ function settle(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, 
     const c = capFn(b.d);
     if (!c) return { reason: 'no floor fits the FAR/OSR/size-class GFA cap', capped: true };
     const band = tierOfHeight(c.floors * r.floorHeight, r);
-    if (band === t) return { d: { ...c, band }, fp: b.fp };
+    if (band === t) return { d: { ...c, band }, fp: b.fp, tower: b.tower };
     t = band;
   }
   return { reason: 'band did not settle', capped: false };
@@ -147,9 +149,9 @@ export function buildDesigns(
   userMax?: number,
   capFn: CapFn = (d) => d,
   plotArea?: number,
-): { designs: Design[]; footprints: Record<string, Geometry>; notes: string[] } {
+): { designs: Design[]; footprints: Footprints; notes: string[] } {
   const designs: Design[] = [];
-  const footprints: Record<string, Geometry> = {};
+  const footprints: Footprints = {};
   const notes: string[] = [];
   const capFloors = Math.floor(heightCap / r.floorHeight);
   const maxFloors = userMax !== undefined && Number.isFinite(userMax) ? Math.min(capFloors, Math.floor(userMax)) : capFloors;
@@ -186,7 +188,8 @@ export function buildDesigns(
       }
       if (s.d.floors < maxFloors) notes.push(`${id} reduced from ${maxFloors} to ${s.d.floors} floors to fit the band`);
       designs.push(s.d);
-      footprints[id] = s.fp;
+      if (kind === 'slab') footprints['slab-midrise'] = s.fp;
+      else if (s.tower) footprints['tower-on-podium'] = { podium: s.fp, tower: s.tower };
       done = true;
     }
     if (!done) notes.push(first ?? `${id} not built: no floor count fits`);

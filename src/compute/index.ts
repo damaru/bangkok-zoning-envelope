@@ -142,5 +142,5 @@ export function compute(input: Input, r0: RulesFile): Result {
       numbers: `frontage ${acc.frontage.toFixed(1)} m vs ${acc.minFrontage} m; road ${acc.width} m vs ${acc.minWidth} m: ${word} (rule unverified)`,
       baseline: 'property_line', sourceId: 'MR33' });
   }
-  return { envelopes: envelopes as Result['envelopes'], heightCap: hCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
+  return { envelopes: envelopes as Result['envelopes'], footprints: built.footprints, heightCap: hCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
 }
