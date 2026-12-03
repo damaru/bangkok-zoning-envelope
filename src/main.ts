@@ -19,8 +19,7 @@ const R = rules as unknown as RulesFile;
 const VER = (rules as unknown as { verification: Record<string, Ver> }).verification;
 // Serve the MapLibre worker from /public so Vite does not rewrite its URL.
 maplibregl.setWorkerUrl(new URL('/maplibre-gl-worker.mjs', window.location.origin).href);
-// Citypoint Hotel (OSM node 3877687709, geocoded via Nominatim, ODbL). Demo square centred 8 m from the node;
-// all four corners clear the OSM road centrelines by >= 14 m.
+// Citypoint Hotel (OSM node 3877687709, geocoded via Nominatim, ODbL). Initial map view centre only.
 const CENTRE: [number, number] = [100.56052, 13.735519];
 const TIER_COLOUR: Record<Tier, string> = { low: '#bfdbfe', mid: '#60a5fa', highrise: '#2563eb' };
 const TIER_TOP_M: Record<Tier, number> = { low: 9, mid: 23, highrise: 40 };
@@ -105,12 +104,10 @@ function roadIdxs(): number[] {
   return roadTicks.map((t, i) => (t ? i : -1)).filter((i) => i >= 0);
 }
 
+// 40 m x 40 m empty block east of the Ratchadamri / Sukhumvit junction, south of the Krungsri building, west of 7-Eleven.
+// Counter-clockwise lng/lat. Clear of OSM buildings and road centrelines by >= 10 m (checked against public/data caches).
 function demoPlot(): [number, number][] {
-  // ~50 m x 50 m square around the centre (1 deg lat ~ 111,320 m; 1 deg lng ~ 111,320 * cos(lat) m)
-  const dLat = 25 / 111320;
-  const dLng = 25 / (111320 * Math.cos((CENTRE[1] * Math.PI) / 180));
-  const [x, y] = CENTRE;
-  return [[x - dLng, y - dLat], [x + dLng, y - dLat], [x + dLng, y + dLat], [x - dLng, y + dLat]];
+  return [[100.560668, 13.734962], [100.561038, 13.734962], [100.561038, 13.735321], [100.560668, 13.735321]];
 }
 
 function buildRoadChecks() {
@@ -341,7 +338,8 @@ function statusRow(label: string, ok: boolean): string {
 }
 
 function updatePlotInfo(metric: Pt[] | null, res: Result | null) {
-  const pm = $('plotMsg'), rm = $('roadMsg');
+  const pm = $('plotMsg'), rm = $('roadMsg'), pc = $('plot-coords');
+  pc.innerHTML = metric && corners.length ? corners.map(([lng, lat], i) => `<div>P${i + 1} ${lat.toFixed(6)}, ${lng.toFixed(6)}</div>`).join('') : '—';
   if (!metric) { pm.innerHTML = ''; rm.innerHTML = ''; return; }
   const p = checkPlot(metric);
   const inside = inZone(corners);
