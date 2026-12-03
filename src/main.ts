@@ -107,7 +107,8 @@ function roadIdxs(): number[] {
 // 40 m x 40 m empty block east of the Ratchadamri / Sukhumvit junction, south of the Krungsri building, west of 7-Eleven.
 // Counter-clockwise lng/lat. Clear of OSM buildings and road centrelines by >= 10 m (checked against public/data caches).
 function demoPlot(): [number, number][] {
-  return [[100.560668, 13.734962], [100.561038, 13.734962], [100.561038, 13.735321], [100.560668, 13.735321]];
+  // Candidate-supplied corners (lng, lat), in order P1 to P4.
+  return [[100.561201, 13.735089], [100.561054, 13.734803], [100.561321, 13.734710], [100.561452, 13.734995]];
 }
 
 function buildRoadChecks() {
