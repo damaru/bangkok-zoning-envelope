@@ -5,10 +5,19 @@ import BufferParameters from 'jsts/org/locationtech/jts/operation/buffer/BufferP
 import type { Design, Tier } from './types';
 import type { RulesFile } from './rules';
 import { tierOfHeight } from './rules';
+import { maxGfaFar, openSpace } from './far_osr';
 
 function inset(g: Geometry, d: number): Geometry | null {
   const out = BufferOp.bufferOp(g, -d, new BufferParameters(8));
   return out.getArea() > 0 ? out : null;
+}
+
+// Largest total GFA a design with this ground footprint may have: FAR, and OSR (open space >= osr x GFA).
+export function designGfaCap(groundFootprint: number, plotArea: number, r: RulesFile): number {
+  const far = maxGfaFar(plotArea, r);
+  if (!(r.osr > 0) || !Number.isFinite(r.osr)) return far;
+  const cap = Math.min(far, openSpace(plotArea, groundFootprint) / r.osr);
+  return Number.isNaN(cap) ? far : cap;
 }
 
 // slab-midrise: floors of one footprint up to the height cap.

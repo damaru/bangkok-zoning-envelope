@@ -5,7 +5,7 @@ import type { RulesFile } from './rules';
 import { checkPlot, normalise, type Pt } from './normalise';
 import { buildEnvelope, plotGeometry, gf } from './envelope';
 import { setbackFor } from './setbacks';
-import { buildDesigns } from './designs';
+import { buildDesigns, designGfaCap } from './designs';
 import { designChecklist } from './checklist';
 import { capDesign } from './sizeclass';
 import { sizeClassFor, deriveFrontageLength } from './sizeclass';
@@ -79,8 +79,14 @@ export function compute(input: Input, r: RulesFile): Result {
 
   const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r).designs;
   const designs = built.flatMap((d) => {
-    const capped = capDesign(d, { maxGfa: sc?.maxGfa });
-    return capped ? [capped] : [];
+    const maxGfa = Math.min(designGfaCap(d.groundFootprint, plotArea, r), sc?.maxGfa ?? Infinity);
+    const capped = capDesign(d, { maxGfa });
+    if (capped) {
+      if (capped.floors < d.floors) notes.push(`${d.id} reduced from ${d.floors} to ${capped.floors} floors to meet FAR/OSR`);
+      return [capped];
+    }
+    notes.push(`${d.id} dropped: no floor fits the FAR/OSR/size-class GFA cap`);
+    return [];
   });
   const checklist: ChecklistRow[] = [];
   for (const d of designs) {
