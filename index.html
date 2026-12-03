@@ -63,6 +63,9 @@
     #plotMsg div, #roadMsg div { margin: 2px 0; }
     #live { font-size: 12px; color: #15803d; font-weight: 700; margin: 0 0 6px; min-height: 16px; }
     .tg { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 12px; color: #334155; }
+    #layers { position: absolute; top: 82px; left: 372px; z-index: 2; background: rgba(255,255,255,0.95); border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    #layers .lbl { margin-bottom: 4px; }
+    #designSel { margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -119,13 +122,22 @@
   </aside>
 
   <main id="map"></main>
-  <div id="map-caption">Grey heights: from OSM where tagged, else levels × 3 m, else 9 m (estimated).</div>
+  <div id="map-caption">Grey heights: from OSM where tagged, else levels × 3 m, else 9 m (estimated). Design volume: footprint = band envelope (prototype).</div>
+  <div id="layers">
+    <div class="lbl">Layers</div>
+    <label class="tg"><input id="lyr-ctx-bldg" type="checkbox" checked /> Context buildings</label>
+    <label class="tg"><input id="lyr-ctx-roads" type="checkbox" checked /> Context roads</label>
+    <label class="tg"><input id="lyr-env" type="checkbox" checked /> Envelope (tiers)</label>
+    <label class="tg"><input id="lyr-design" type="checkbox" checked /> Design volume</label>
+    <label class="tg"><input id="lyr-plot" type="checkbox" checked /> Plot outline</label>
+  </div>
 
   <aside id="right">
     <div class="lbl">Applicable rules</div>
     <div id="live"></div>
     <div id="results"></div>
     <div class="lbl" style="margin-top: 18px">Concept designs</div>
+    <div id="designSel" class="seg" role="group" aria-label="Design"></div>
     <div id="designs" class="cards"></div>
     <div id="floors"></div>
   </aside>

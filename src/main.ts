@@ -20,11 +20,21 @@ maplibregl.setWorkerUrl(new URL('/maplibre-gl-worker.mjs', window.location.origi
 // all four corners clear the OSM road centrelines by >= 14 m.
 const CENTRE: [number, number] = [100.56052, 13.735519];
 const TIER_COLOUR: Record<Tier, string> = { low: '#bfdbfe', mid: '#60a5fa', highrise: '#2563eb' };
+const TIER_TOP_M: Record<Tier, number> = { low: 9, mid: 23, highrise: 40 };
+const DESIGN_COLOUR = '#7c3aed';
 const PLOT_COLOUR = '#b45309';
 // Supported zone for the demo (Bangkok ย.4 sample bbox, lng/lat). Outside it the tool shows no result.
 const ZONE = { minLng: 100.5590, maxLng: 100.5760, minLat: 13.7220, maxLat: 13.7400 }; // demo: Sukhumvit/Asok cache + Citypoint
 // Checkbox key -> engine ruleIds it controls (checklist ruleIds are prefixed with the design id).
 const RULE_GROUPS: Record<string, string[]> = { far: ['far'], osr: ['osr', 'open-space-share'], height: ['height'], size: ['size-class'] };
+// Layer legend checkbox id -> map layer ids it shows or hides.
+const LAYER_GROUPS: Record<string, string[]> = {
+  'lyr-ctx-bldg': ['context-buildings-3d'],
+  'lyr-ctx-roads': ['context-roads-casing', 'context-roads'],
+  'lyr-env': ['envelopes-fill', 'envelopes-3d'],
+  'lyr-design': ['design-3d'],
+  'lyr-plot': ['plot-line', 'plot-open', 'plot-points', 'plot-edges'],
+};
 
 const map = new maplibregl.Map({
   container: 'map',
@@ -135,12 +145,27 @@ function drawOverlays(res: Result | null) {
       const g = res.envelopes[t];
       if (!g) continue;
       for (const poly of geomToLngLat(g)) {
-        features.push({ type: 'Feature', properties: { tier: t, colour: TIER_COLOUR[t] },
+        features.push({ type: 'Feature', properties: { tier: t, colour: TIER_COLOUR[t], h: tierTop(t, res) },
           geometry: { type: 'Polygon', coordinates: [[...poly, poly[0]]] } });
       }
     }
   }
   src?.setData({ type: 'FeatureCollection', features });
+}
+
+function tierTop(t: Tier, res: Result): number {
+  return t === 'highrise' ? res.heightCap ?? TIER_TOP_M.highrise : TIER_TOP_M[t];
+}
+
+// Footprint = the band envelope of the design (prototype: per-design geometry is not in the result).
+function drawDesign(res: Result | null, d?: Design) {
+  const src = map.getSource('design-3d') as maplibregl.GeoJSONSource | undefined;
+  const band = res && d ? res.envelopes[d.band] : null;
+  const features: Feat[] = band && d
+    ? geomToLngLat(band).map((poly) => ({ type: 'Feature' as const, properties: { id: d.id, h: d.floors * d.floorHeight },
+        geometry: { type: 'Polygon' as const, coordinates: [[...poly, poly[0]]] } }))
+    : [];
+  src?.setData({ type: 'FeatureCollection', features } as FC);
 }
 
 function drawPlot() {
@@ -279,6 +304,8 @@ function render() {
     $('designs').innerHTML = '';
     $('floors').innerHTML = '';
     last = null;
+    $('designSel').innerHTML = '';
+    drawDesign(null);
     $('status').textContent = !input
       ? (corners.length ? `Corners: ${corners.length} (need at least 3)` : 'Draw a plot or load the demo.')
       : 'Outside supported zone: no result.';
@@ -318,9 +345,12 @@ function designCard(d: Design, res: Result): string {
 function renderDesigns(res: Result) {
   const cur = res.designs.find((d) => d.id === selId) ?? res.designs[0];
   selId = cur ? cur.id : null;
+  $('designSel').innerHTML = res.designs.map((d) =>
+    `<button type="button" data-d="${d.id}" aria-pressed="${d.id === selId}">${d.id}</button>`).join('');
   $('designs').innerHTML = res.designs.length
     ? res.designs.map((d) => designCard(d, res)).join('')
     : '<div class="ds">No concept design fits the rules.</div>';
+  drawDesign(res, cur);
   renderFloors(res, cur);
 }
 
@@ -349,6 +379,11 @@ map.on('load', () => {
   map.addSource('envelopes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'envelopes-fill', type: 'fill', source: 'envelopes',
     paint: { 'fill-color': ['get', 'colour'], 'fill-opacity': 0.35 } });
+  map.addLayer({ id: 'envelopes-3d', type: 'fill-extrusion', source: 'envelopes',
+    paint: { 'fill-extrusion-color': ['get', 'colour'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.35 } });
+  map.addSource('design-3d', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'design-3d', type: 'fill-extrusion', source: 'design-3d',
+    paint: { 'fill-extrusion-color': DESIGN_COLOUR, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.6 } });
   map.addLayer({ id: 'plot-line', type: 'line', source: 'plot', filter: ['==', ['geometry-type'], 'Polygon'],
     paint: { 'line-color': PLOT_COLOUR, 'line-width': 2 } });
   map.addLayer({ id: 'plot-open', type: 'line', source: 'plot', filter: ['==', ['geometry-type'], 'LineString'],
@@ -486,9 +521,18 @@ $('clear').addEventListener('click', () => {
 
 rowInput.addEventListener('input', render);
 for (const k of Object.keys(RULE_GROUPS)) $(`tg-${k}`).addEventListener('change', render);
-$('designs').addEventListener('click', (e) => {
+const pickDesign = (e: Event) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');
   if (!el || !last) return;
   selId = el.dataset.d ?? null;
   renderDesigns(last);
-});
+};
+$('designs').addEventListener('click', pickDesign);
+$('designSel').addEventListener('click', pickDesign);
+
+for (const k of Object.keys(LAYER_GROUPS)) {
+  $(k).addEventListener('change', () => {
+    const on = ($(k) as HTMLInputElement).checked;
+    for (const l of LAYER_GROUPS[k]) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
+  });
+}
