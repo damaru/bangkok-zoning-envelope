@@ -143,5 +143,5 @@ Most complete end-to-end project: https://trulience.com/gallery
 - [x] Repo public; no access key in files or git history (`git log -p | grep -i <first 6 chars>`)
 - [x] Live URL loads in incognito in < 10 s with no console errors; demo plot works
 - [x] Transcript links are public, raw, and include the start session
-- [ ] Doc link, live, repo and résumé all open without sign-in
+- [x] Doc link, live, repo and résumé all open without sign-in
 - [ ] `submit_application` fields gathered from the candidate (phone, city, Bangalore/hybrid, LinkedIn, GitHub, URLs); keep the receipt ID
