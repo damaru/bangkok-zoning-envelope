@@ -45,6 +45,10 @@ function fitArea(g: Geometry, target: number): Geometry | null {
     d1 = d2;
     [c1, f1] = f(d1);
   }
+  if (!best && c1 && f1 > 0 && f1 <= 1e-9 * target) {
+    const c2 = inset(g, d1 + 1e-6);
+    if (c2 && c2.getArea() <= target && c2.getArea() >= 0.995 * target) best = c2;
+  }
   return best;
 }
 
@@ -59,13 +63,31 @@ export function designGfaCap(groundFootprint: number, plotArea: number, r: Rules
 export type CapFn = (d: Design) => Design | null;
 type Kind = 'slab' | 'tower';
 
+// Per-call memo of the geometry that depends only on tier (fitted envelope, tower inset), so the floor fallback
+// does not redo buffer work for every floor count of the same band.
+type Memo = Map<string, Geometry | null>;
+
+function fitted(tier: Tier, envelopes: Record<Tier, Geometry | null>, r: RulesFile, plotArea: number | undefined,
+  memo: Memo): Geometry | null {
+  const k = `env:${tier}`;
+  if (!memo.has(k)) {
+    const env0 = envelopes[tier];
+    memo.set(k, env0 ? fitArea(env0, footprintLimit(tier, plotArea, r)) : null);
+  }
+  return memo.get(k) ?? null;
+}
+
+function towerOf(tier: Tier, env: Geometry, r: RulesFile, memo: Memo): Geometry | null {
+  const k = `tower:${tier}`;
+  if (!memo.has(k)) memo.set(k, inset(env, r.towerInset));
+  return memo.get(k) ?? null;
+}
+
 // Design of one kind on the envelope of a tier, with a given floor count; null when it cannot be built.
 function build(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, Geometry | null>, r: RulesFile,
-  plotArea: number | undefined):
+  plotArea: number | undefined, memo: Memo):
   { d: Design; fp: Geometry } | null {
-  const env0 = envelopes[tier];
-  if (!env0) return null;
-  const env = fitArea(env0, footprintLimit(tier, plotArea, r));
+  const env = fitted(tier, envelopes, r, plotArea, memo);
   if (!env) return null;
   if (kind === 'slab') {
     const a = env.getArea();
@@ -76,7 +98,7 @@ function build(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, G
     };
   }
   if (floors <= r.podiumFloors) return null;
-  const tower = inset(env, r.towerInset);
+  const tower = towerOf(tier, env, r, memo);
   if (!tower) return null;
   const podiumA = env.getArea();
   const towerA = tower.getArea();
@@ -91,19 +113,26 @@ function build(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, G
 
 // Cap, then re-band from the real height; if the band drops, rebuild on that tier's (larger) envelope and cap again.
 // Band only falls as floors fall, so at most 3 passes reach a fixed point (one per tier).
+type Settled = { d: Design; fp: Geometry };
+
+// Returns a design only when its band equals the tier whose envelope its footprint was built on:
+// proof: a pass returns only if band === t, and fp = build(kind, t) is fitted to limit(t) (footprintLimit(t)),
+// so footprint <= limit(band) and band = tierOfHeight(c.floors * floorHeight). A pass that moves the band
+// is never kept as a label (that would pair a footprint from one tier with another tier's label), so a
+// loop that does not settle returns a reason instead of a design.
 function settle(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, Geometry | null>, r: RulesFile,
-  capFn: CapFn, plotArea: number | undefined): { d: Design; fp: Geometry } | 'dropped' | null {
+  capFn: CapFn, plotArea: number | undefined, memo: Memo): Settled | { reason: string; capped: boolean } {
   let t = tier;
   for (let pass = 0; pass < 3; pass++) {
-    const b = build(kind, t, floors, envelopes, r, plotArea);
-    if (!b) return null;
+    const b = build(kind, t, floors, envelopes, r, plotArea, memo);
+    if (!b) return { reason: `no buildable ${t} envelope for ${floors} floors`, capped: false };
     const c = capFn(b.d);
-    if (!c) return 'dropped';
+    if (!c) return { reason: 'no floor fits the FAR/OSR/size-class GFA cap', capped: true };
     const band = tierOfHeight(c.floors * r.floorHeight, r);
     if (band === t) return { d: { ...c, band }, fp: b.fp };
     t = band;
   }
-  return null;
+  return { reason: 'band did not settle', capped: false };
 }
 
 // slab-midrise: floors of one footprint up to the height cap.
@@ -122,20 +151,30 @@ export function buildDesigns(
   const notes: string[] = [];
   const capFloors = Math.floor(heightCap / r.floorHeight);
   const maxFloors = userMax !== undefined && Number.isFinite(userMax) ? Math.min(capFloors, Math.floor(userMax)) : capFloors;
-  if (maxFloors < 1) return { designs, footprints, notes };
-
-  const start = tierOfHeight(maxFloors * r.floorHeight, r);
-  for (const kind of ['slab', 'tower'] as Kind[]) {
-    const s = settle(kind, start, maxFloors, envelopes, r, capFn, plotArea);
-    if (s === null) continue;
-    const id = kind === 'slab' ? 'slab-midrise' : 'tower-on-podium';
-    if (s === 'dropped') {
-      notes.push(`${id} dropped: no floor fits the FAR/OSR/size-class GFA cap`);
-      continue;
-    }
-    if (s.d.floors < maxFloors) notes.push(`${id} reduced from ${maxFloors} to ${s.d.floors} floors to meet FAR/OSR`);
-    designs.push(s.d);
-    footprints[id] = s.fp;
+  if (maxFloors < 1) {
+    notes.push('no design built: height cap or maxFloors allows no floor');
+    return { designs, footprints, notes };
   }
+
+  const memo: Memo = new Map();
+  for (const kind of ['slab', 'tower'] as Kind[]) {
+    const id = kind === 'slab' ? 'slab-midrise' : 'tower-on-podium';
+    const lo = Math.min(maxFloors, kind === 'slab' ? 1 : r.podiumFloors + 1);
+    let first: string | undefined;
+    let done = false;
+    for (let f = maxFloors; f >= lo && !done; f--) {
+      const s = settle(kind, tierOfHeight(f * r.floorHeight, r), f, envelopes, r, capFn, plotArea, memo);
+      if ('reason' in s) {
+        first ??= s.capped ? `${id} dropped: ${s.reason}` : `${id} not built: ${s.reason}`;
+        continue;
+      }
+      if (s.d.floors < maxFloors) notes.push(`${id} reduced from ${maxFloors} to ${s.d.floors} floors to fit the band`);
+      designs.push(s.d);
+      footprints[id] = s.fp;
+      done = true;
+    }
+    if (!done) notes.push(first ?? `${id} not built: no floor count fits`);
+  }
+  if (designs.length === 0 && notes.length === 0) notes.push('no design built: no envelope fits');
   return { designs, footprints, notes };
 }
