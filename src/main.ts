@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { compute } from './compute';
 import { lngLatToMetric, metricToLngLat } from './compute/frame';
-import type { Input, Result, Tier } from './compute/types';
+import type { Design, Input, Result, Tier } from './compute/types';
 import type { RulesFile } from './compute/rules';
 import rules from './rules/bkk-residential-condo.json';
 import type Geometry from 'jsts/org/locationtech/jts/geom/Geometry.js';
@@ -36,6 +36,8 @@ const map = new maplibregl.Map({
 
 let corners: [number, number][] = [];   // lng/lat, as drawn
 let closed = false;
+let selId: string | null = null;         // selected concept design (default: first)
+let last: Result | null = null;
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const rowInput = $('row') as HTMLInputElement;
@@ -184,6 +186,9 @@ function render() {
     updatePlotInfo(metric, null);
     drawOverlays(null);
     $('results').innerHTML = '';
+    $('designs').innerHTML = '';
+    $('floors').innerHTML = '';
+    last = null;
     $('status').textContent = !input
       ? (corners.length ? `Corners: ${corners.length} (need at least 3)` : 'Draw a plot or load the demo.')
       : 'Outside supported zone: no result.';
@@ -193,6 +198,7 @@ function render() {
   }
   const t0 = performance.now();
   const res = compute(input, R);
+  last = res;
   const ms = performance.now() - t0;
   $('live').textContent = `Live: recomputed in ${ms.toFixed(1)} ms · no reload`;
   updatePlotInfo(metric, res);
@@ -201,13 +207,45 @@ function render() {
   const hidden = hiddenRules();
   const rows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) =>
     `<tr><td>${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
-  const designs = res.designs.map((d) =>
-    `<li><b>${d.id}</b>: ${d.floors} floors, GFA ${d.totalGfa.toFixed(0)} m², band ${d.band}</li>`).join('');
   $('results').innerHTML = `
     <h3>Notes</h3><ul>${res.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
-    <h3>Designs</h3><ul>${designs || '<li>none</li>'}</ul>
     <h3>Checklist</h3><table class="rules"><tr><th>Rule</th><th>Value</th><th>Numbers</th></tr>${rows}</table>
     <div class="notice">Indicative only, not a legal opinion.</div>`;
+  renderDesigns(res);
+}
+
+function designCard(d: Design, res: Result): string {
+  const chk = res.checklist.filter((r) => r.ruleId.startsWith(`${d.id}:`)).map((r) =>
+    `<tr><td>${r.label}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
+  return `<div class="card dcard${d.id === selId ? ' sel' : ''}" data-d="${d.id}">
+    <div class="dt">${d.id}</div>
+    <div class="ds">${d.band} · ${d.floors} floors · GFA ${d.totalGfa.toFixed(0)} m²</div>
+    <div class="dm">Coverage ${(d.coverage * 100).toFixed(0)}% · Open space ${d.openSpace.toFixed(0)} m²</div>
+    <table class="rules">${chk}</table>
+  </div>`;
+}
+
+function renderDesigns(res: Result) {
+  const cur = res.designs.find((d) => d.id === selId) ?? res.designs[0];
+  selId = cur ? cur.id : null;
+  $('designs').innerHTML = res.designs.length
+    ? res.designs.map((d) => designCard(d, res)).join('')
+    : '<div class="ds">No concept design fits the rules.</div>';
+  renderFloors(res, cur);
+}
+
+function renderFloors(res: Result, d: Design | undefined) {
+  if (!d) { $('floors').innerHTML = ''; return; }
+  // Per-floor footprint is not in the result: the per-floor area is shown in both columns.
+  const body = d.perFloorArea.map((a, i) => `<tr><td>${i + 1}</td><td>${a.toFixed(1)}</td><td>${a.toFixed(1)}</td></tr>`).join('');
+  const far = res.plotArea > 0 ? (d.totalGfa / res.plotArea).toFixed(2) : '—';
+  const cov = res.plotArea > 0 ? ((d.groundFootprint / res.plotArea) * 100).toFixed(0) : '—';
+  $('floors').innerHTML = `
+    <div class="lbl" style="margin-top: 18px">Floor areas</div>
+    <div class="ds">${d.id}</div>
+    <table class="rules floors"><tr><th>Floor</th><th>Footprint (m²)</th><th>Area (m²)</th></tr>${body}
+      <tr><td><b>Total GFA</b></td><td></td><td><b>${d.totalGfa.toFixed(1)}</b></td></tr></table>
+    <p class="ds">FAR used ${far} of ${R.far.toFixed(2)} · coverage ${cov}%</p>`;
 }
 
 function setRoadPlaceholder() {
@@ -346,3 +384,9 @@ $('clear').addEventListener('click', () => {
 rowInput.addEventListener('input', render);
 roadSelect.addEventListener('change', render);
 for (const k of Object.keys(RULE_GROUPS)) $(`tg-${k}`).addEventListener('change', render);
+$('designs').addEventListener('click', (e) => {
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');
+  if (!el || !last) return;
+  selId = el.dataset.d ?? null;
+  renderDesigns(last);
+});
