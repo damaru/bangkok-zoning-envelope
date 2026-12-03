@@ -1,0 +1,322 @@
+{
+ "type": "FeatureCollection",
+ "metadata": {
+  "synthetic": true,
+  "note": "Hand-made test plots. NOT cadastral parcels and NOT from any official source. Positions are placed arbitrarily in the vicinity of 13.7275N 100.5660E and do not correspond to real land parcels; road widths are invented test inputs. zone_code is deliberately null (no open zoning layer was found).",
+  "licence": "CC0 1.0 (created for this project)"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P01",
+    "description": "regular rectangle, one road frontage",
+    "area_sqm": 1200.0,
+    "adjacent_road_row_width_m_ASSUMED": 12,
+    "road_side_ASSUMED": "S",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5635495,
+       13.7286757
+      ],
+      [
+       100.5638269,
+       13.7286757
+      ],
+      [
+       100.5638269,
+       13.7290374
+      ],
+      [
+       100.5635495,
+       13.7290374
+      ],
+      [
+       100.5635495,
+       13.7286757
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P02",
+    "description": "narrow deep plot",
+    "area_sqm": 960.0,
+    "adjacent_road_row_width_m_ASSUMED": 8,
+    "road_side_ASSUMED": "S",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5645389,
+       13.7261434
+      ],
+      [
+       100.5646869,
+       13.7261434
+      ],
+      [
+       100.5646869,
+       13.7266861
+      ],
+      [
+       100.5645389,
+       13.7266861
+      ],
+      [
+       100.5645389,
+       13.7261434
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P03",
+    "description": "wide shallow plot",
+    "area_sqm": 1500.0,
+    "adjacent_road_row_width_m_ASSUMED": 16,
+    "road_side_ASSUMED": "N",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5657226,
+       13.7291957
+      ],
+      [
+       100.5662774,
+       13.7291957
+      ],
+      [
+       100.5662774,
+       13.7294218
+      ],
+      [
+       100.5657226,
+       13.7294218
+      ],
+      [
+       100.5657226,
+       13.7291957
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P04",
+    "description": "corner plot, two road frontages",
+    "area_sqm": 1225.0,
+    "adjacent_road_row_width_m_ASSUMED": 12,
+    "road_side_ASSUMED": "S+W",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5669478,
+       13.7267991
+      ],
+      [
+       100.5672715,
+       13.7267991
+      ],
+      [
+       100.5672715,
+       13.7271156
+      ],
+      [
+       100.5669478,
+       13.7271156
+      ],
+      [
+       100.5669478,
+       13.7267991
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P05",
+    "description": "rotated plot",
+    "area_sqm": 1440.0,
+    "adjacent_road_row_width_m_ASSUMED": 12,
+    "road_side_ASSUMED": "SE",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5682657,
+       13.7281588
+      ],
+      [
+       100.5685338,
+       13.7282811
+      ],
+      [
+       100.568358,
+       13.7286499
+      ],
+      [
+       100.5680898,
+       13.7285276
+      ],
+      [
+       100.5682657,
+       13.7281588
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P06",
+    "description": "large plot (about 4,000 sqm)",
+    "area_sqm": 4000.0,
+    "adjacent_road_row_width_m_ASSUMED": 20,
+    "road_side_ASSUMED": "N",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5650753,
+       13.725013
+      ],
+      [
+       100.5658151,
+       13.725013
+      ],
+      [
+       100.5658151,
+       13.7254652
+      ],
+      [
+       100.5650753,
+       13.7254652
+      ],
+      [
+       100.5650753,
+       13.725013
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P07",
+    "description": "trapezoid plot",
+    "area_sqm": 1750.0,
+    "adjacent_road_row_width_m_ASSUMED": 6,
+    "road_side_ASSUMED": "S",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5632258,
+       13.7269574
+      ],
+      [
+       100.5635772,
+       13.7269574
+      ],
+      [
+       100.5635217,
+       13.7274096
+      ],
+      [
+       100.5632258,
+       13.7274096
+      ],
+      [
+       100.5632258,
+       13.7269574
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_id": "P08",
+    "description": "small plot below 400 sqm",
+    "area_sqm": 330.0,
+    "adjacent_road_row_width_m_ASSUMED": 8,
+    "road_side_ASSUMED": "S",
+    "synthetic": true,
+    "zone_code": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       100.5689822,
+       13.7255918
+      ],
+      [
+       100.5691209,
+       13.7255918
+      ],
+      [
+       100.5691209,
+       13.7257907
+      ],
+      [
+       100.5689822,
+       13.7257907
+      ],
+      [
+       100.5689822,
+       13.7255918
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

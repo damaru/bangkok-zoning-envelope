@@ -7,6 +7,8 @@ import { buildEnvelope, plotGeometry, gf } from './envelope';
 import { setbackFor } from './setbacks';
 import { buildDesigns } from './designs';
 import { designChecklist } from './checklist';
+import { capDesign } from './sizeclass';
+import { sizeClassFor, deriveFrontageLength } from './sizeclass';
 import DistanceOp from 'jsts/org/locationtech/jts/operation/distance/DistanceOp.js';
 import Coordinate from 'jsts/org/locationtech/jts/geom/Coordinate.js';
 
@@ -66,7 +68,7 @@ export function compute(input: Input, r: RulesFile): Result {
   const heightCap = r.roadPlane.slope * (W + dist) + r.roadPlane.datum;
 
   // size class
-  const sc = [...r.sizeClasses].reverse().find((c) => W >= c.minRoadWidth) ?? null;
+  const sc = sizeClassFor(W, deriveFrontageLength(norm.ring, classes), r);
   const sizeClass = sc ? sc.id : null;
   if (W < r.minRoadWidthToBuild || !sizeClass) {
     return { ...emptyResult([...notes, `Road width ${W} m is below the minimum ${r.minRoadWidthToBuild} m`], [
@@ -75,7 +77,11 @@ export function compute(input: Input, r: RulesFile): Result {
     ]), heightCap, sizeClass: null, envelopes: envelopes as Result['envelopes'] };
   }
 
-  const { designs } = buildDesigns(envelopes as Result['envelopes'], heightCap, r);
+  const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r).designs;
+  const designs = built.flatMap((d) => {
+    const capped = capDesign(d, { maxGfa: sc?.maxGfa });
+    return capped ? [capped] : [];
+  });
   const checklist: ChecklistRow[] = [];
   for (const d of designs) {
     const rows = designChecklist(d, plotArea, heightCap, sizeClass, r);

@@ -1,0 +1,160 @@
+{
+  "_status": "Zone ย.4 (residential, low density). Values from research-docs/bangkok-zoning-data-findings.md. Parameters marked unverified are placeholders or readings not yet confirmed in primary text. Do not show unverified values as facts.",
+  "source": "BMA2556 (Bangkok Comprehensive Plan B.E. 2556, ข้อ ๑๑); MR55 B.E. 2543 ข้อ ๔๑ and ข้อ ๕๐; MR33 B.E. 2535 (high-rise definition and 6 m setback); mirrors at ASA (see research-docs).",
+  "status": "unverified",
+  "zone": "ย.4",
+  "bands": {
+    "mid": 9,
+    "highrise": 23,
+    "inclusive": ">=",
+    "bandScope": "building"
+  },
+  "far": 3,
+  "osr": 0.1,
+  "openSpaceMinShare": 0.3,
+  "floorHeight": 3.2,
+  "podiumFloors": 3,
+  "towerInset": 3,
+  "setbackBase": {
+    "road": {
+      "low": 2.0,
+      "mid": 3.0,
+      "highrise": 6.0
+    },
+    "side": {
+      "low": 2.0,
+      "mid": 3.0,
+      "highrise": 6.0
+    },
+    "rear": {
+      "low": 2.0,
+      "mid": 3.0,
+      "highrise": 6.0
+    },
+    "waterway": {
+      "low": 2.0,
+      "mid": 3.0,
+      "highrise": 6.0
+    }
+  },
+  "openingsExtra": 1.0,
+  "roadPlane": {
+    "slope": 2.0,
+    "datum": 0,
+    "frontage": "widest"
+  },
+  "minRoadWidthToBuild": 0,
+  "sizeClasses": [
+    {
+      "id": "ordinary",
+      "minRoadWidth": 0,
+      "maxGfa": 2000
+    },
+    {
+      "id": "large",
+      "minRoadWidth": 10,
+      "maxGfa": 10000
+    }
+  ],
+  "verification": {
+    "far": {
+      "status": "verified",
+      "clause": "BMA2556 ข้อ ๑๑ วรรคสาม (๑)"
+    },
+    "osr": {
+      "status": "verified",
+      "clause": "BMA2556 ข้อ ๑๑ วรรคสาม (๒); OSR is a share of total floor area, not land"
+    },
+    "bands.highrise": {
+      "status": "verified",
+      "clause": "MR33 ข้อ ๑ (23.00 m or more)"
+    },
+    "bands.mid": {
+      "status": "verified",
+      "clause": "MR55 ข้อ ๕๐ (2 m up to 9 m, 3 m from 9 m)"
+    },
+    "bands.inclusive": {
+      "status": "unverified",
+      "note": "inclusivity at exactly 9 m and 23 m not confirmed in text"
+    },
+    "bands.bandScope": {
+      "status": "unverified",
+      "note": "building vs part not confirmed"
+    },
+    "openSpaceMinShare": {
+      "status": "unverified",
+      "note": "MR55 residential 30% of largest floor; basis differs from OSR; placeholder"
+    },
+    "setbackBase.side": {
+      "status": "verified",
+      "clause": "MR55 ข้อ ๕๐ for low and mid tiers; MR33 ข้อ ๔ 6 m for high-rise"
+    },
+    "openingsExtra": {
+      "status": "unverified",
+      "note": "no clause read; placeholder"
+    },
+    "roadPlane.slope": {
+      "status": "verified",
+      "clause": "MR55 ข้อ ๔๔ (2 × distance to opposite road boundary)"
+    },
+    "roadPlane.datum": {
+      "status": "unverified",
+      "note": "datum and reference line not confirmed"
+    },
+    "roadPlane.reference": {
+      "status": "unverified",
+      "note": "research says opposite road boundary; engine currently measures to near property line"
+    },
+    "sizeClasses.large": {
+      "status": "verified",
+      "clause": "BMA2556 ข้อ ๑๑ วรรคสอง (๑๑): 2,000–10,000 m2 needs ROW >= 10 m"
+    },
+    "sizeClasses.maxGfa": {
+      "status": "verified",
+      "clause": "BMA2556 ข้อ ๑๑ วรรคสอง (๑๑): 2,000 m2 unrestricted; 2,000–10,000 m2 needs ROW >= 10 m; above 10,000 m2 not confirmed (open item a)"
+    },
+    "station_exception": {
+      "status": "unverified",
+      "note": "500 m station branch and road-continuity test (ข้อ ๓๖) interaction not confirmed (open items b, c)"
+    },
+    "minRoadWidthToBuild": {
+      "status": "unverified",
+      "note": "set to 0; ย.4 has no minimum for <= 2,000 m2"
+    },
+    "floorHeight": {
+      "status": "unverified",
+      "note": "placeholder"
+    },
+    "podiumFloors": {
+      "status": "unverified",
+      "note": "design placeholder"
+    },
+    "towerInset": {
+      "status": "unverified",
+      "note": "design placeholder"
+    },
+    "baseline.road": {
+      "status": "unverified",
+      "note": "MR55 ข้อ ๔๑ gives centre-line basis under 10 m and width-based from boundary at 10–20 m; the demo ROW of 10 m is on the boundary. Chosen road_centreline as a placeholder; confirm bracket inclusivity"
+    },
+    "roadSetbackMr55": {
+      "status": "verified",
+      "clause": "MR55 ข้อ ๔๑ (under 10 m: 6 m from centre line; 10–20 m: 1/10 of width from boundary; over 20 m: 2 m). Boundary inclusivity at exactly 10 m and 20 m unconfirmed (open item c)"
+    },
+    "setbackBase.road": {
+      "status": "verified",
+      "note": "superseded by roadSetbackMr55 (width-based); tier values kept only as fallback"
+    }
+  },
+  "baseline": {
+    "road": "road_centreline",
+    "side": "property_line",
+    "rear": "property_line",
+    "waterway": "property_line"
+  },
+  "roadSetbackMr55": {
+    "under10CentreM": 6,
+    "fractionOfWidth": 0.1,
+    "over20M": 2
+  }
+}

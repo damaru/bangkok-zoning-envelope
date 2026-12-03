@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "verified_on": "2026-12-03",
+    "note": "Values read from the text of the sources listed; not legal advice. Plan regulation = Royal Gazette vol.130 part 41 ก, 16 May B.E.2556 (ASA copy). FAR = total floor area of all buildings / land area. OSR in the BMA plan = open space / TOTAL FLOOR AREA (not / land area).",
+    "sources": {
+      "BMA2556": "https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf",
+      "MR55": "https://download.asa.or.th/03media/04law/cba/mr/mr43-55-upd68.pdf",
+      "MR33": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf"
+    }
+  },
+  "bma2556_residential_zones": {
+    "ย.1": {"density": "low", "far_max": 1.0,  "osr_min_pct_of_gfa": 40.0, "clause": "BMA2556 ข้อ 8 วรรคสาม (๑)(๒)", "condo": "prohibited (อาคารอยู่อาศัยรวม not among exceptions), cl.8 วรรคสอง (๑๒)", "boundary_open_space_min_m": 2, "height_max_m": 12},
+    "ย.2": {"density": "low", "far_max": 1.5,  "osr_min_pct_of_gfa": 20.0, "clause": "BMA2556 ข้อ 9 วรรคสาม (๑)(๒)", "condo": "only <=1000 sqm GFA and ROW>=16 m, cl.9 วรรคสอง (๑๒)(ค)", "boundary_open_space_min_m": 2, "height_max_m": 12},
+    "ย.3": {"density": "low", "far_max": 2.5,  "osr_min_pct_of_gfa": 12.5, "clause": "BMA2556 ข้อ 10 วรรคสาม (๑)(๒)", "condo": "GFA>1000 sqm prohibited unless 1000-10000 sqm and ROW>=30 m or <=500 m from station; <=1000 sqm not restricted by this clause, cl.10 วรรคสอง (๑๑)", "height_max_m": null},
+    "ย.4": {"density": "low", "far_max": 3.0,  "osr_min_pct_of_gfa": 10.0, "clause": "BMA2556 ข้อ 11 วรรคสาม (๑)(๒)", "condo": "GFA>2000 sqm prohibited unless 2000-10000 sqm and ROW>=10 m or <=500 m from station, or BMA/NHA/CODI low-income housing; cl.11 วรรคสอง (๑๑)", "height_max_m": null},
+    "ย.5": {"density": "medium", "far_max": 4.0, "osr_min_pct_of_gfa": 7.5, "clause": "BMA2556 ข้อ 12 วรรคสาม (๑)(๒)", "condo": "GFA>10000 sqm prohibited unless ROW>=30 m or <=500 m from station, or public low-income housing; cl.12 วรรคสอง (๑๑)", "height_max_m": null},
+    "ย.6": {"density": "medium", "far_max": 4.5, "osr_min_pct_of_gfa": 6.5, "clause": "BMA2556 ข้อ 13 วรรคสาม (๑)(๒)", "condo": "same as ย.5, cl.13 วรรคสอง (๑๑)", "height_max_m": null},
+    "ย.7": {"density": "medium", "far_max": 5.0, "osr_min_pct_of_gfa": 6.0, "clause": "BMA2556 ข้อ 14 วรรคสาม (๑)(๒)", "condo": "GFA>10000 sqm prohibited unless ROW>=30 m or <=500 m from station (no low-income exception), cl.14 วรรคสอง (๑๑)", "height_max_m": null},
+    "ย.8": {"density": "high", "far_max": 6.0,  "osr_min_pct_of_gfa": 5.0, "clause": "BMA2556 ข้อ 15 วรรคสาม (๑)(๒)", "condo": "no condo restriction in the prohibited-use list", "height_max_m": null},
+    "ย.9": {"density": "high", "far_max": 7.0,  "osr_min_pct_of_gfa": 4.5, "clause": "BMA2556 ข้อ 16 วรรคสาม (๑)(๒)", "condo": "no condo restriction in the prohibited-use list", "height_max_m": null},
+    "ย.10": {"density": "high", "far_max": 8.0, "osr_min_pct_of_gfa": 4.0, "clause": "BMA2556 ข้อ 17 วรรคสาม (๑)(๒)", "condo": "no condo restriction in the prohibited-use list", "height_max_m": null}
+  },
+  "bma2556_common": {
+    "osr_additional_rules": "Open space must also be >= the minimum under the Building Control Act regulations; permeable planting area >= 50% of the open space (each zone article, วรรคสาม (๒)).",
+    "far_bonus_total_cap_pct": 20,
+    "far_bonus_clause": "BMA2556 ข้อ 51-57 (ข้อ 57 = combined cap 20% of FAR)",
+    "station_distance_m": 500, "station_distance_clause": "BMA2556 ข้อ 37 (measured from the platform boundary)",
+    "road_frontage_rules_clause": "BMA2556 ข้อ 36 (as corrected by Gazette vol.130 part 91 ก, 9 Oct B.E.2556)",
+    "road_frontage_rules": [
+      {"row_min_m": 10, "plot_frontage_min_m": 12, "other_connecting_road_row_min_m": 8,  "max_distance_along_road_m": 200},
+      {"row_min_m": 12, "plot_frontage_min_m": 12, "other_connecting_road_row_min_m": 8,  "max_distance_along_road_m": 200},
+      {"row_min_m": 16, "plot_frontage_min_m": 16, "other_connecting_road_row_min_m": 12, "max_distance_along_road_m": 300},
+      {"row_min_m": 30, "plot_frontage_min_m": 30, "other_connecting_road_row_min_m": 16, "max_distance_along_road_m": 500}
+    ],
+    "road_frontage_rules_note": "Structure as read from ข้อ 36 (๑)-(๔): the plot must have one side >= plot_frontage_min_m on a public road of ROW >= row_min_m, continuous until it joins another public road of ROW >= other_connecting_road_row_min_m (the first road must itself keep ROW >= row_min_m), and the plot lies within max_distance_along_road_m of that junction/ROW edge as worded in the clause. Check the Thai text before coding the geometry."
+  },
+  "building_control_mr55_2543": {
+    "osr_residential_and_condo": {"value_pct_of_largest_floor_area": 30, "clause": "MR55 ข้อ 33 (๑)"},
+    "road_setback": {
+      "applies_to": "buildings >2 storeys or >8 m, shophouses, row houses, commercial buildings, factories, public buildings, signs, warehouses (ข้อ 41 วรรคสอง)",
+      "row_lt_10_m": "setback >= 6 m from road centre line",
+      "row_10_to_20_m": "setback >= 1/10 of road width from road boundary",
+      "row_gt_20_m": "setback >= 2 m from road boundary",
+      "clause": "MR55 ข้อ 41 (๑)(๒)(๓)",
+      "narrow_road": "road width < 6 m: building line >= 3 m from road centre line (ข้อ 41 วรรคแรก)"
+    },
+    "canal_setback": {"width_lt_10_m": 3, "width_ge_10_m": 6, "large_water_body_m": 12, "clause": "MR55 ข้อ 42"},
+    "height_vs_road": {"rule": "height at any point <= 2 x horizontal distance from that point, perpendicular to the opposite road boundary of the nearest public road", "clause": "MR55 ข้อ 44; two roads ข้อ 45; corner ข้อ 46"},
+    "boundary_setback_with_openings": {"height_le_9_m": 2, "height_gt_9_lt_23_m": 3, "unit": "m from plot boundary to walls/balconies with windows, doors or vents", "clause": "MR55 ข้อ 50 (blank wall allowed at the boundary for buildings <= 15 m with neighbour consent; otherwise >= 0.5 m)"},
+    "between_buildings_same_owner": "ข้อ 48 (4 m / 5 m / 6 m depending on heights up to 23 m)"
+  },
+  "high_rise_mr33_2535": {
+    "definition": {"high_rise_m": 23.0, "extra_large_gfa_sqm": 10000, "clause": "MR33 ข้อ 1"},
+    "far_max": {"value": 10.0, "clause": "MR33 ข้อ 5"},
+    "osr_residential_min_pct_of_land": {"value": 30, "clause": "MR33 ข้อ 6 (๑)"},
+    "boundary_and_road_setback_min_m": {"value": 6.0, "clause": "MR33 ข้อ 4 (above and below ground, excluding foundations)"},
+    "fire_access_road_min_m": {"value": 6.0, "clause": "MR33 ข้อ 3 (clear carriageway around the building)"},
+    "site_access": [
+      {"gfa_sqm_up_to": 30000, "frontage_min_m": 12.0, "row_min_m": 10.0, "clause": "MR33 ข้อ 2 วรรคแรก"},
+      {"gfa_sqm_over": 30000, "frontage_min_m": 12.0, "row_min_m": 18.0, "clause": "MR33 ข้อ 2 วรรคสอง"}
+    ]
+  }
+}

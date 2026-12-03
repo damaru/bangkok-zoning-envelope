@@ -19,7 +19,8 @@ export interface RulesFile {
   openingsExtra: number;
   roadPlane: { slope: number; datum: number; frontage: 'widest' | 'nearest' };
   minRoadWidthToBuild: number;
-  sizeClasses: { id: string; minRoadWidth: number }[];
+  sizeClasses: { id: string; minRoadWidth: number; minFrontage?: number; maxGfa?: number }[];
+  roadSetbackMr55?: { under10CentreM: number; fractionOfWidth: number; over20M: number };
 }
 
 // Band of a height h (metres) under the rules' inclusivity.
