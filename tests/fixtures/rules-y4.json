@@ -6,7 +6,8 @@
   "bands": {
     "mid": 9,
     "highrise": 23,
-    "inclusive": ">=",
+    "midInclusive": ">",
+    "highriseInclusive": ">=",
     "bandScope": "building"
   },
   "far": 3,
@@ -83,9 +84,13 @@
       "clause": "MR55 ข้อ ๓๓ (๑) 30% of largest floor (non-highrise); MR33 ข้อ ๖ (๑) 30% of land for high-rise",
       "note": "per research-docs/bangkok-zoning-data-findings.md (sources mr55-upd68.pdf, mr33-upd69.pdf); primary text read in research notes only"
     },
-    "bands.inclusive": {
-      "status": "unverified",
-      "note": "inclusivity at exactly 9 m and 23 m not confirmed in text"
+    "bands.midInclusive": {
+      "status": "verified",
+      "clause": "MR55 ข้อ ๕๐ (๑) up to 9 m (ไม่เกิน 9 เมตร) is the 2 m band; (๒) over 9 m and under 23 m (เกิน 9 เมตร แต่ไม่ถึง 23 เมตร) is the 3 m band; 9.0 m is low"
+    },
+    "bands.highriseInclusive": {
+      "status": "verified",
+      "clause": "MR33 ข้อ ๑ high-rise building: height from 23.00 m upward (ตั้งแต่ 23.00 เมตรขึ้นไป)"
     },
     "bands.bandScope": {
       "status": "unverified",

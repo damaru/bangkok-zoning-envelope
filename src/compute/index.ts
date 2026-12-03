@@ -107,7 +107,7 @@ export function compute(input: Input, r0: RulesFile): Result {
   }
 
   const capFn = (d: Design) => capDesign(d, { maxGfa: Math.min(designGfaCap(d.groundFootprint, plotArea, r), sc?.maxGfa ?? Infinity) });
-  const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r, input.maxFloors, capFn);
+  const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r, input.maxFloors, capFn, plotArea);
   notes.push(...built.notes);
   const designs = built.designs;
   const checklist: ChecklistRow[] = [];

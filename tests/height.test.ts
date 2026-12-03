@@ -15,8 +15,8 @@ describe('tier bands (test 32)', () => {
     expect(tierOfHeight(23.0, R)).toBe('highrise');
   });
 
-  it('inclusive > : 23.0 is mid, 23.01 is highrise', () => {
-    const G = withBands({ inclusive: '>' });
+  it("both thresholds '>' : 23.0 is mid, 23.01 is highrise", () => {
+    const G = withBands({ midInclusive: '>', highriseInclusive: '>' });
     expect(tierOfHeight(23.0, G)).toBe('mid');
     expect(tierOfHeight(23.01, G)).toBe('highrise');
   });

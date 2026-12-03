@@ -7,10 +7,17 @@ export interface RulesFile {
   _status: string;
   source: string;
   status: Status;
-  bands: { mid: number; highrise: number; inclusive: '>=' | '>'; bandScope: 'building' | 'part' };
+  bands: {
+    mid: number;
+    highrise: number;
+    midInclusive: '>=' | '>';
+    highriseInclusive: '>=' | '>';
+    bandScope: 'building' | 'part';
+  };
   far: number;
   osr: number;
   openSpaceMinShare: number;
+  openSpaceBasis?: Record<Tier, 'plot' | 'largestFloor'>;
   floorHeight: number;
   podiumFloors: number;
   towerInset: number;
@@ -24,10 +31,14 @@ export interface RulesFile {
 }
 
 // Band of a height h (metres) under the rules' inclusivity.
+// Basis of openSpaceMinShare for a band: MR33 ข้อ ๖ (high-rise, plot) or MR55 ข้อ ๓๓ (largest floor).
+export function openSpaceBasisFor(tier: Tier, r: RulesFile): 'plot' | 'largestFloor' {
+  return r.openSpaceBasis?.[tier] ?? (tier === 'highrise' ? 'plot' : 'largestFloor');
+}
+
 export function tierOfHeight(h: number, r: RulesFile): Tier {
-  const ge = r.bands.inclusive === '>=';
-  const above = (t: number) => (ge ? h >= t : h > t);
-  if (above(r.bands.highrise)) return 'highrise';
-  if (above(r.bands.mid)) return 'mid';
+  const over = (t: number, op: '>=' | '>') => (op === '>=' ? h >= t : h > t);
+  if (over(r.bands.highrise, r.bands.highriseInclusive)) return 'highrise';
+  if (over(r.bands.mid, r.bands.midInclusive)) return 'mid';
   return 'low';
 }

@@ -28,8 +28,9 @@ const atHeight = (r: RulesFile, h: number): RulesFile => ({ ...r, floorHeight: h
 const W = 12;
 
 describe("inclusive '>=' fixture", () => {
-  it('fixture carries inclusive >=', () => {
-    expect(GE.bands.inclusive).toBe('>=');
+  it("fixture carries '>=' at both thresholds", () => {
+    expect(GE.bands.midInclusive).toBe('>=');
+    expect(GE.bands.highriseInclusive).toBe('>=');
   });
 
   it('23.0 is highrise and 22.9 is mid', () => {
@@ -47,8 +48,9 @@ describe("inclusive '>=' fixture", () => {
 });
 
 describe("inclusive '>' fixture", () => {
-  it('fixture carries inclusive >', () => {
-    expect(GT.bands.inclusive).toBe('>');
+  it("fixture carries '>' at both thresholds", () => {
+    expect(GT.bands.midInclusive).toBe('>');
+    expect(GT.bands.highriseInclusive).toBe('>');
   });
 
   it('23.0 is mid and 23.01 is highrise', () => {

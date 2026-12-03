@@ -2,7 +2,7 @@
   "_status": "MOCK: assumed values for the prototype only. NOT verified. Do not present as facts.",
   "source": "MOCK (assumed for prototype; replace in Phase 2 with verified clauses)",
   "status": "unverified",
-  "bands": { "mid": 9, "highrise": 23, "inclusive": ">=", "bandScope": "building" },
+  "bands": { "mid": 9, "highrise": 23, "midInclusive": ">=", "highriseInclusive": ">=", "bandScope": "building" },
   "far": 2.5,
   "osr": 0.3,
   "openSpaceMinShare": 0.2,

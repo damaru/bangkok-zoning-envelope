@@ -24,7 +24,8 @@ export function checkRules(r: any): string[] {
 
   need(typeof r?.source === 'string' && r.source.length > 0, 'top level: missing source');
   need(r?.status === 'verified' || r?.status === 'unverified', 'top level: status must be verified|unverified');
-  need(['>=', '>'].includes(r?.bands?.inclusive), 'bands: inclusive must be ">=" or ">"');
+  need(['>=', '>'].includes(r?.bands?.midInclusive), 'bands: midInclusive must be ">=" or ">"');
+  need(['>=', '>'].includes(r?.bands?.highriseInclusive), 'bands: highriseInclusive must be ">=" or ">"');
   need(['building', 'part'].includes(r?.bands?.bandScope), 'bands: bandScope must be building|part');
   need(isNum(r?.bands?.mid) && isNum(r?.bands?.highrise), 'bands: mid and highrise thresholds required');
 

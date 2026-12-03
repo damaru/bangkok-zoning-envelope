@@ -6,7 +6,8 @@
   "bands": {
     "mid": 9,
     "highrise": 23,
-    "inclusive": ">",
+    "midInclusive": ">",
+    "highriseInclusive": ">",
     "bandScope": "building"
   },
   "far": 3,
@@ -73,9 +74,13 @@
       "status": "verified",
       "clause": "MR55 ข้อ ๕๐ (2 m up to 9 m, 3 m from 9 m)"
     },
-    "bands.inclusive": {
+    "bands.midInclusive": {
       "status": "unverified",
-      "note": "inclusivity at exactly 9 m and 23 m not confirmed in text"
+      "note": "test fixture: '>' at both thresholds, not a legal reading"
+    },
+    "bands.highriseInclusive": {
+      "status": "unverified",
+      "note": "test fixture: '>' at both thresholds, not a legal reading"
     },
     "bands.bandScope": {
       "status": "unverified",
