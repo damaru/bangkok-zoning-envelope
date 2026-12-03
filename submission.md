@@ -23,10 +23,10 @@ Try it:
 
 ## 2. Repo
 
-- repo `https://github.com/damaru/bangkok-zoning-envelope`
-- Start with `docs/architecture.md`.
-- Spec, plan and decisions: `docs/specs/`, `docs/plans/`, `docs/decisions.md`.
-- Rule sources: `research-docs/` and `docs/data/SOURCES.md`.
+- repo [https://github.com/damaru/bangkok-zoning-envelope](https://github.com/damaru/bangkok-zoning-envelope)
+- Start with [`docs/architecture.md`](docs/architecture.md).
+- Spec, plan and decisions: [`docs/specs/`](docs/specs/), [`docs/plans/`](docs/plans/), [`docs/decisions.md`](docs/decisions.md).
+- Rule sources: [`research-docs/`](research-docs/) and [`docs/data/SOURCES.md`](docs/data/SOURCES.md).
 
 ---
 
@@ -42,7 +42,7 @@ These rules depend on each other. Setbacks depend on height, the allowed height 
 
 ### (b) What I did, and why
 
-- **I read the law before writing rules.** My first AI research pass worked from search snippets and found no usable numbers, so I treated every number as unverified. I then had a research agent read the Thai primary texts (BMA2556 Gazette copy, MR55, MR33). It recorded each value with clause, page and Thai quote, and listed what it could *not* verify (`research-docs/bangkok-zoning-data-findings.md`).
+- **I read the law before writing rules.** My first AI research pass worked from search snippets and found no usable numbers, so I treated every number as unverified. I then had a research agent read the Thai primary texts (BMA2556 Gazette copy, MR55, MR33). It recorded each value with clause, page and Thai quote, and listed what it could *not* verify ([`research-docs/bangkok-zoning-data-findings.md`](research-docs/bangkok-zoning-data-findings.md)).
 - **I chose zone ย.4 (FAR 3, OSR 10 %).** Its condo rule steps with road width: up to 2,000 m² anywhere; 2,000–10,000 m² only on a ROW ≥ 10 m. The ROW ≥ 10 m line matches MR33's high-rise access rule, so changing one input (road width) visibly changes the size class, the setback band and the height. In ย.1–ย.2 condos are banned or capped at 12 m; in ย.8–ย.10 condos are not restricted by road width, so there is less to show.
 - **I wrote a spec, then a plan, and had each reviewed before coding.** The reviews caught real bugs on paper (see part 4). For example, intersecting half-planes cut off one arm of an L-shaped plot, and one height formula counted the road width twice.
 - **Every number is data, not code.** `src/rules/bkk-residential-condo.json` holds each value with its clause and a `verified | unverified` status. The UI shows that status, and the build fails if a value has no source.
@@ -62,7 +62,7 @@ These rules depend on each other. Setbacks depend on height, the allowed height 
 
 ### (d) What's still wrong, and what I'd do next
 
-**TODO(candidate): re-check each open item against the code at submission time.** Full detail: `docs/architecture.md` §9 and §12.
+Full detail: [`docs/architecture.md`](docs/architecture.md) §9 and §12.
 
 **Still open (known limits, not built):**
 - **Height limit:** one conservative plot-level value, measured at the nearest buildable point to the road. A per-footprint plane (2 × (d + W)) would allow towers set back from the road to rise higher. I kept the conservative value on purpose and documented it.
@@ -81,7 +81,7 @@ These rules depend on each other. Setbacks depend on height, the allowed height 
 
 **TODO(candidate): rewrite in your own words; keep the items you actually noticed.**
 
-- **Numbers from search snippets.** The first research pass produced a confident-looking domain note with no clause-level numbers (`research-docs/bangkok-zoning-domain.md`). I didn't build on it. I sent a second agent with an explicit rule: "number + clause + Thai quote, or write *not verified*". It read the Gazette copy of BMA2556 and the consolidated MR55 and MR33 texts, and it listed what it couldn't confirm.
+- **Numbers from search snippets.** The first research pass produced a confident-looking domain note with no clause-level numbers ([`research-docs/bangkok-zoning-domain.md`](research-docs/bangkok-zoning-domain.md)). I didn't build on it. I sent a second agent with an explicit rule: "number + clause + Thai quote, or write *not verified*". It read the Gazette copy of BMA2556 and the consolidated MR55 and MR33 texts, and it listed what it couldn't confirm.
 - **Out-of-date legal text.** The first English text of the Environment Act (NEQA 2535) predated the 2018 amendment that rewrote the EIA chapter. I caught this by checking the Krisdika consolidated Thai text and the 2018 Gazette amendment, then scoped EIA out explicitly.
 - **Geometry the AI got wrong on paper:**
   - Per-edge half-plane intersection silently drops one arm of an L-shaped plot.
@@ -97,9 +97,9 @@ These rules depend on each other. Setbacks depend on height, the allowed height 
   I caught these by running the engine on a probe plot at ROW 8, 10 and 12 m and comparing the output with the clauses.
 
 **Links (raw, unedited, first sessions, research and planning only):**
-1. The session where the MCP server was connected and the assignment was started (`general-machines-1`): `https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/general-machines-1.md`. 
-2. Research agent, Thai primary texts: `https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/research-analyst-bangk.md`. 
-3. Guide (spec and plan reviews): `https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/guide.md`. 
+1. The session where the MCP server was connected and the assignment was started (`general-machines-1`): [https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/general-machines-1.md](https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/general-machines-1.md). 
+2. Research agent, Thai primary texts: [https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/research-analyst-bangk.md](https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/research-analyst-bangk.md). 
+3. Guide (spec and plan reviews): [https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/guide.md](https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/guide.md). 
 
 *Each public copy is the raw export with only the access key value replaced by `[REDACTED-ACCESS-KEY]`. Verified: no copy under `transcripts/public/` still contains the key. The originals in `transcripts/` still hold it and must not be published. The `transcripts/memory/` folder is not linked; it is a memory export and also contains the key in one history file.*
 
