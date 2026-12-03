@@ -10,3 +10,5 @@ Decided by the candidate; the brief says questions are not answered, so each cal
 6. UI language: English only.
 
 Invalid plot rule (for the plan): a self-intersecting or too-small polygon shows the reason message and an "invalid plot" checklist line, and no envelope.
+
+25. Brief-coverage numbering and pink markers: cancelled everywhere (candidate, 2026-12-03). The app has no numbered badges and no brief-coverage panel. The brief is mapped in the write-up only.

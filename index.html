@@ -30,7 +30,6 @@
     .lbl { font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 4px; }
     .sec { margin-top: 12px; }
     .sec h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; margin: 0 0 6px; color: #0f172a; }
-    .sec h2 i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: #db2777; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
     .sec p { margin: 4px 0; color: #475569; font-size: 12px; }
     label { display: block; margin: 6px 0 3px; font-size: 12px; color: #334155; }
     .row-inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
@@ -89,7 +88,7 @@
   <aside id="panel">
     <div class="lbl">Inputs</div>
     <section class="sec">
-      <h2><i>1</i>Plot</h2>
+      <h2>Plot</h2>
       <p>Click the map to add plot corners (at least 3), then click the first corner to close it.</p>
       <div class="seg">
         <button id="demo" type="button">Load demo plot</button>
@@ -102,7 +101,7 @@
       <div id="plotMsg"></div>
     </section>
     <section class="sec">
-      <h2><i>2</i>Road it faces</h2>
+      <h2>Road it faces</h2>
       <!-- Road section: W is the road right-of-way width in metres; it sets the MR55 road setback and the size class. -->
       <div class="row-inline">
         <label for="row">Right-of-way width W (m)</label>
@@ -113,7 +112,7 @@
       <div id="roadMsg"></div>
     </section>
     <section class="sec">
-      <h2><i>3</i>Rules</h2>
+      <h2>Rules</h2>
       <p>Untick a rule to hide its checklist rows. Results recompute on every change.</p>
       <label class="tg"><input id="tg-far" type="checkbox" checked /> FAR (GFA limit)</label>
       <label class="tg"><input id="tg-osr" type="checkbox" checked /> Open space ratio</label>
@@ -121,7 +120,7 @@
       <label class="tg"><input id="tg-size" type="checkbox" checked /> Size class from road width</label>
     </section>
     <section class="sec">
-      <h2><i>4</i>Building type</h2>
+      <h2>Building type</h2>
       <select id="btype" aria-label="Building type">
         <option value="condo" selected>Condo</option>
         <option value="office">Office</option>
