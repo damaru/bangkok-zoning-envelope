@@ -220,9 +220,14 @@ function buildInput(): Input | null {
     plot: metric as unknown as Input['plot'],
     edges,
     roadWidth: { value: Number(rowInput.value) || 0, source: widthSource() },
-    buildingType: 'condo',
+    buildingType: buildingType(),
     toggles: {},
   };
+}
+
+function buildingType(): string {
+  const on = document.querySelector<HTMLButtonElement>('#buildingType button[aria-pressed=true]');
+  return on?.dataset.value ?? 'condo';
 }
 
 function render() {
