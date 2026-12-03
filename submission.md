@@ -85,7 +85,7 @@ After setting off a guide agent and brainstorming spec and plan, agents went mos
 3. Research agent, Thai primary texts: [transcripts/public/research-analyst-bangk.md](transcripts/public/research-analyst-bangk.md). 
 4. Guide (spec and plan reviews): [transcripts/public/guide.md](transcripts/public/guide.md). 
 5. All agents transcripts: [transcripts/public/history/](transcripts/public/history/). 
-6. screenshots: [working-shots/](screenshots). 
+6. screenshots: [screenshots](screenshots). 
 
 ---
 
