@@ -23,8 +23,7 @@ Try it:
 
 ## 2. Repo
 
-**TODO(candidate):** `https://github.com/<you>/bangkok-zoning-envelope` (no git remote is set yet; the repo must be public).
-
+- repo `https://github.com/damaru/bangkok-zoning-envelope`
 - Start with `docs/architecture.md`.
 - Spec, plan and decisions: `docs/specs/`, `docs/plans/`, `docs/decisions.md`.
 - Rule sources: `research-docs/` and `docs/data/SOURCES.md`.
@@ -98,9 +97,9 @@ These rules depend on each other. Setbacks depend on height, the allowed height 
   I caught these by running the engine on a probe plot at ROW 8, 10 and 12 m and comparing the output with the clauses.
 
 **Links (raw, unedited, first sessions, research and planning only):**
-1. The session where the MCP server was connected and the assignment was started (`general-machines-1`): `transcripts/public/general-machines-1.md`. **TODO(candidate):** replace with the public URL once hosted.
-2. Research agent, Thai primary texts: `transcripts/public/research-analyst-bangk.md`. **TODO(candidate):** replace with the public URL once hosted.
-3. Guide (spec and plan reviews): `transcripts/public/guide.md`. **TODO(candidate):** replace with the public URL once hosted.
+1. The session where the MCP server was connected and the assignment was started (`general-machines-1`): `https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/general-machines-1.md`. 
+2. Research agent, Thai primary texts: `https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/research-analyst-bangk.md`. 
+3. Guide (spec and plan reviews): `https://github.com/damaru/bangkok-zoning-envelope/blob/master/transcripts/public/guide.md`. 
 
 *Each public copy is the raw export with only the access key value replaced by `[REDACTED-ACCESS-KEY]`. Verified: no copy under `transcripts/public/` still contains the key. The originals in `transcripts/` still hold it and must not be published. The `transcripts/memory/` folder is not linked; it is a memory export and also contains the key in one history file.*
 
@@ -151,6 +150,7 @@ Most complete end-to-end project: https://trulience.com/gallery
 
 - GitHub: https://github.com/damaru
 - email: damaru@gmail.com
+- phone: +91 [phone removed]
 
 ---
 
