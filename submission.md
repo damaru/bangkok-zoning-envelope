@@ -14,7 +14,7 @@
 
 ## 1. Live link
 
-**TODO(candidate):** `https://<project>.vercel.app` (no deploy URL exists yet. Run `npm run build` and deploy `dist/`; `public/data` is served with it.)
+[https://bangkok-zoning-envelope.vercel.app](https://bangkok-zoning-envelope.vercel.app/) (deployed from `dist/` with the Vercel CLI; open it in any browser, no sign-in).
 
 Try it:
 1. Click **Load demo plot**, or click corners on the map and close the ring.
