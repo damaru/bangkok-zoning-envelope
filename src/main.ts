@@ -46,6 +46,11 @@ const map = new maplibregl.Map({
   pitch: 45,
 });
 
+// Basemap sprite icons the app does not use: supply a transparent 1x1 image so maplibre does not warn.
+map.setMissingStyleImageResolver(async (id) => {
+  if (!map.hasImage(id)) map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+});
+
 const BLDG_LEVEL_M = 3;
 const BLDG_DEFAULT_M = 9;
 const ROAD_WIDTH: maplibregl.ExpressionSpecification = ['match', ['get', 'highway'], ['primary'], 6, ['secondary'], 5, ['tertiary'], 4, 3];
