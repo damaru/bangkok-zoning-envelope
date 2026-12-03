@@ -34,6 +34,43 @@ const map = new maplibregl.Map({
   pitch: 45,
 });
 
+const BLDG_LEVEL_M = 3;
+const BLDG_DEFAULT_M = 9;
+const ROAD_WIDTH: maplibregl.ExpressionSpecification = ['match', ['get', 'highway'], ['primary'], 6, ['secondary'], 5, ['tertiary'], 4, 3];
+
+function num(v: unknown): number {
+  const n = parseFloat(String(v ?? ''));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function withHeights(fc: FC): FC {
+  for (const f of fc.features) {
+    const p = f.properties;
+    const h = num(p.height);
+    const lv = num(p['building:levels']);
+    p.h_m = h > 0 ? h : lv > 0 ? lv * BLDG_LEVEL_M : BLDG_DEFAULT_M;
+    p.estimated = !(h > 0);
+  }
+  return fc;
+}
+
+function addContext() {
+  map.addSource('context-roads', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addSource('context-buildings', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'context-roads-casing', type: 'line', source: 'context-roads',
+    paint: { 'line-color': '#cbd5e1', 'line-width': ['+', ROAD_WIDTH, 2] } });
+  map.addLayer({ id: 'context-roads', type: 'line', source: 'context-roads',
+    paint: { 'line-color': '#ffffff', 'line-width': ROAD_WIDTH } });
+  map.addLayer({ id: 'context-buildings-3d', type: 'fill-extrusion', source: 'context-buildings',
+    paint: { 'fill-extrusion-color': '#d9dde3', 'fill-extrusion-height': ['get', 'h_m'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.9 } });
+  fetch('/data/zone_roads.geojson').then((r) => r.json()).then((fc: FC) => {
+    (map.getSource('context-roads') as maplibregl.GeoJSONSource).setData(fc as never);
+  }).catch((e) => console.warn('context roads not loaded', e));
+  fetch('/data/zone_buildings.geojson').then((r) => r.json()).then((fc: FC) => {
+    (map.getSource('context-buildings') as maplibregl.GeoJSONSource).setData(withHeights(fc) as never);
+  }).catch((e) => console.warn('context buildings not loaded', e));
+}
+
 let corners: [number, number][] = [];   // lng/lat, as drawn
 let closed = false;
 let selId: string | null = null;         // selected concept design (default: first)
@@ -307,6 +344,7 @@ function setRoadPlaceholder() {
 }
 
 map.on('load', () => {
+  addContext();
   map.addSource('plot', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('envelopes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'envelopes-fill', type: 'fill', source: 'envelopes',

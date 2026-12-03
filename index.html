@@ -19,6 +19,7 @@
     #panel { left: 16px; }
     #right { right: 16px; width: 506px; }
     #map { position: absolute; top: 72px; bottom: 16px; left: 362px; right: 522px; border-radius: 10px; overflow: hidden; }
+    #map-caption { position: absolute; bottom: 0; left: 362px; right: 522px; height: 16px; font-size: 11px; line-height: 16px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .lbl { font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 6px; }
     .sec { margin-top: 20px; }
@@ -118,6 +119,7 @@
   </aside>
 
   <main id="map"></main>
+  <div id="map-caption">Grey heights: from OSM where tagged, else levels × 3 m, else 9 m (estimated).</div>
 
   <aside id="right">
     <div class="lbl">Applicable rules</div>
