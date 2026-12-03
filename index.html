@@ -109,14 +109,13 @@
     </section>
     <section class="sec">
       <h2><i>4</i>Building type</h2>
-      <div id="buildingType" class="seg" role="group" aria-label="Building type">
-        <button type="button" data-value="condo" aria-pressed="true">Condo</button>
-        <button type="button" data-value="office" aria-pressed="false" disabled title="not modelled yet">Office</button>
-        <button type="button" data-value="hotel" aria-pressed="false" disabled title="not modelled yet">Hotel</button>
-        <button type="button" data-value="residence" aria-pressed="false" disabled title="not modelled yet">Residence</button>
-        <button type="button" data-value="utility" aria-pressed="false" disabled title="not modelled yet">Public utility</button>
-      </div>
-      <p>Only condo is modelled in this prototype. Other types are listed for scope, not computed.</p>
+      <select id="btype" aria-label="Building type">
+        <option value="condo" selected>Condo</option>
+        <option value="office">Office</option>
+        <option value="hotel">Hotel</option>
+        <option value="residence">Residence</option>
+        <option value="utility">Public utility</option>
+      </select>
     </section>
     <div class="notice"><b>Prototype.</b> Rules are mostly placeholders for zone ย.4 (unverified). Indicative only, not a legal opinion.</div>
   </aside>

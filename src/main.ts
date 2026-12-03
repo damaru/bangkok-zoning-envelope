@@ -367,8 +367,7 @@ function buildInput(): Input | null {
 }
 
 function buildingType(): string {
-  const on = document.querySelector<HTMLButtonElement>('#buildingType button[aria-pressed=true]');
-  return on?.dataset.value ?? 'condo';
+  return document.querySelector<HTMLSelectElement>('#btype')?.value ?? 'condo';
 }
 
 function render() {
@@ -603,6 +602,7 @@ $('clear').addEventListener('click', () => {
 });
 
 rowInput.addEventListener('input', render);
+document.querySelector<HTMLSelectElement>('#btype')?.addEventListener('change', render);
 for (const k of Object.keys(RULE_GROUPS)) $(`tg-${k}`).addEventListener('change', render);
 const pickDesign = (e: Event) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-d]');

@@ -1,6 +1,6 @@
 // compute(input, rules) -> Result. Pure and deterministic (plan req 4, 7).
 // PROTOTYPE: uses mock rules; plot coordinates are metric until frame.ts (t4) is wired.
-import type { ChecklistRow, EdgeClass, Input, Result, Tier } from './types';
+import type { ChecklistRow, Design, EdgeClass, Input, Result, Tier } from './types';
 import type { RulesFile } from './rules';
 import { checkPlot, normalise, type Pt } from './normalise';
 import { buildEnvelope, plotGeometry, gf } from './envelope';
@@ -9,18 +9,46 @@ import { buildDesigns, designGfaCap } from './designs';
 import { designChecklist } from './checklist';
 import { capDesign } from './sizeclass';
 import { sizeClassFor, deriveFrontageLength } from './sizeclass';
+import { BUILDING_TYPES, type BuildingTypeId } from './buildingTypes';
 import DistanceOp from 'jsts/org/locationtech/jts/operation/distance/DistanceOp.js';
 import Coordinate from 'jsts/org/locationtech/jts/geom/Coordinate.js';
 
 const TIERS: Tier[] = ['low', 'mid', 'highrise'];
+
+// Type overrides applied to a copy of the rules; unknown types fall back to condo (no overrides).
+function typeRules(base: RulesFile, tid: BuildingTypeId): RulesFile {
+  const out = { ...base } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(BUILDING_TYPES[tid].rules)) out[k] = v.value;
+  return out as unknown as RulesFile;
+}
+
+// Extra checklist rows a type adds per design; always unverified.
+function typeRows(tid: BuildingTypeId, d: Design, plotArea: number): ChecklistRow[] {
+  const bt = BUILDING_TYPES[tid];
+  const rows: ChecklistRow[] = [];
+  const base = { baseline: 'property_line' as const, sourceId: 'PROTOTYPE' };
+  if (bt.maxHeight) {
+    const h = d.floors * d.floorHeight;
+    rows.push({ ruleId: `${tid}-max-height`, label: 'Hotel max height', result: 'unverified',
+      numbers: `height ${h.toFixed(1)} m vs max ${bt.maxHeight.value} m — ${h <= bt.maxHeight.value ? 'would pass' : 'would fail'}`, ...base });
+  }
+  if (bt.farCap) {
+    const cap = bt.farCap.value * plotArea;
+    rows.push({ ruleId: `${tid}-far-cap`, label: 'Utility FAR cap', result: 'unverified',
+      numbers: `GFA ${d.totalGfa.toFixed(0)} m2 vs ${cap.toFixed(0)} m2 (${bt.farCap.value} x plot) — ${d.totalGfa <= cap ? 'would pass' : 'would fail'}`, ...base });
+  }
+  return rows;
+}
 
 const emptyResult = (notes: string[], rows: ChecklistRow[] = []): Result => ({
   envelopes: { low: null, mid: null, highrise: null },
   heightCap: null, sizeClass: null, plotArea: 0, frontageLength: 0, designs: [], checklist: rows, notes,
 });
 
-export function compute(input: Input, r: RulesFile): Result {
+export function compute(input: Input, r0: RulesFile): Result {
   const notes = ['PROTOTYPE: mock rules (assumed, not verified). Do not show as facts.'];
+  const tid: BuildingTypeId = Object.hasOwn(BUILDING_TYPES, input.buildingType) ? input.buildingType as BuildingTypeId : 'condo';
+  const r = typeRules(r0, tid);
   const pts: Pt[] = input.plot.map((p) => [p[0], p[1]] as Pt);
   const problem = checkPlot(pts);
   if (problem) {
@@ -92,7 +120,8 @@ export function compute(input: Input, r: RulesFile): Result {
   const checklist: ChecklistRow[] = [];
   for (const d of designs) {
     const rows = designChecklist(d, plotArea, heightCap, sizeClass, r);
-    checklist.push(...rows.map((row) => ({ ...row, ruleId: `${d.id}:${row.ruleId}` })));
+    const extra = typeRows(tid, d, plotArea);
+    checklist.push(...[...rows, ...extra].map((row) => ({ ...row, ruleId: `${d.id}:${row.ruleId}` })));
     d.coverage = d.groundFootprint / plotArea;
     d.openSpace = plotArea - d.groundFootprint;
   }
