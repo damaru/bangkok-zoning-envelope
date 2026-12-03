@@ -60,6 +60,7 @@ This assignment asks for a browser tool that answers that question for one Bangk
 - Given a self-intersecting plot, or a plot with no buildable area after setbacks, then the tool shows the reason and no envelope.
 - Given a plot outside the supported zone, then the tool states this and shows no envelope.
 - Given any result, then an "indicative, not a legal opinion" notice is visible.
+- Given a place name that geocodes to a point inside a building footprint, when the user selects the building at place, then that footprint becomes the plot; given a point inside no footprint, then the tool says so, shows no envelope, and clears any previous plot.
 
 ## Out of scope
 

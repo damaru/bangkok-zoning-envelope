@@ -7,6 +7,7 @@ import type { Input, Result, Tier } from './compute/types';
 import type { RulesFile } from './compute/rules';
 import rules from './rules/bkk-residential-condo.json';
 import type Geometry from 'jsts/org/locationtech/jts/geom/Geometry.js';
+import { pointInRing, findContainingFootprint } from './place/footprint';
 
 type Feat = { type: 'Feature'; properties: Record<string, unknown>; geometry: unknown };
 type FC = { type: 'FeatureCollection'; features: Feat[] };
@@ -185,17 +186,6 @@ map.on('click', (e: maplibregl.MapMouseEvent) => {
 
 // Place search: geocode a name (Nominatim, ODbL), then take the OSM building footprint that contains the point
 // (Overpass, ODbL) as the plot. Plan req 27 / spec FR16.
-function pointInRing(pt: [number, number], ring: [number, number][]): boolean {
-  const [x, y] = pt;
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i];
-    const [xj, yj] = ring[j];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
 async function selectBuildingAtPlace(name: string) {
   const status = $('status');
   // Clear the previous plot first: otherwise a failed search leaves an old plot (e.g. Citypoint) on the map.
@@ -218,7 +208,7 @@ async function selectBuildingAtPlace(name: string) {
   const caches = [await loadCache('/data/zone_buildings.geojson'), await loadCache('/data/osm_buildings_citypoint.geojson')];
   let localHit: { properties: { osm_id: number }; geometry: { coordinates: [number, number][][] } } | undefined;
   for (const c of caches) {
-    localHit = c?.features.find((f) => pointInRing(pt, f.geometry.coordinates[0]));
+    localHit = c ? findContainingFootprint(pt, c.features) : undefined;
     if (localHit) break;
   }
   if (localHit) {
