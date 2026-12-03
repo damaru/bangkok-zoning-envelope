@@ -98,43 +98,59 @@ These rules depend on each other. Setbacks depend on height, the allowed height 
   I caught these by running the engine on a probe plot at ROW 8, 10 and 12 m and comparing the output with the clauses.
 
 **Links (raw, unedited, first sessions, research and planning only):**
-1. **TODO(candidate):** the session where the MCP server was connected and the assignment was started (`general-machines-1`; export it and host it publicly).
-2. Research agent, Thai primary texts: **TODO(candidate)** public link to `transcripts/research-analyst-bangk.md`.
-3. Guide (spec and plan reviews): **TODO(candidate)** public link to `transcripts/guide.md`.
+1. The session where the MCP server was connected and the assignment was started (`general-machines-1`): `transcripts/public/general-machines-1.md`. **TODO(candidate):** replace with the public URL once hosted.
+2. Research agent, Thai primary texts: `transcripts/public/research-analyst-bangk.md`. **TODO(candidate):** replace with the public URL once hosted.
+3. Guide (spec and plan reviews): `transcripts/public/guide.md`. **TODO(candidate):** replace with the public URL once hosted.
 
-*Check these are raw exports and that the access key appears nowhere in them before publishing.*
+*Each public copy is the raw export with only the access key value replaced by `[REDACTED-ACCESS-KEY]`. Verified: no copy under `transcripts/public/` still contains the key. The originals in `transcripts/` still hold it and must not be published. The `transcripts/memory/` folder is not linked; it is a memory export and also contains the key in one history file.*
 
 ---
 
 ## 5. My setup
 
-**TODO(candidate): answer all six in your own words with real numbers.** The prompts in *italics* are what this repo shows; confirm, correct or delete them.
-
-1. **Tools, models and agents I use daily, and for what:** TODO. *(Seen here: dhee agent CLI on Claude Opus for planning and review, Claude Sonnet for the research agent; Claude Code; MapLibre / Vite / Vitest toolchain.)*
-2. **How I run them:** TODO. *(Seen here: parallel named sessions, a "student" builder, a "guide" reviewer and a background research analyst, talking via messages; goal/resolve context folding; project memory; skills; MCP servers for the hiring brief, the browser and Vercel; a git lock for shared checkouts.)*
-3. **Monthly token or money spend:** TODO (₹/$ and tokens per month).
-4. **Most ambitious thing I've built with AI, link, and where AI broke:** TODO.
-5. **How I get up to speed on an unseen codebase or domain:** TODO. *(This assignment: primary texts first, every number tied to a clause, spec → plan → review before code, fixture-based tests.)*
-6. **Experience with 3D, vision, diffusion, local or open-source models:** TODO.
+1. **Tools, models and agents I use daily, and for what:** 
+dhee agent CLI on Claude Opus for planning and review, Claude Sonnet for the research agent. Linux desktop.
+2. **How I run them:** Seen here: parallel named sessions, a "student" builder, a "guide" reviewer and a background research analyst, talking via messages; goal/resolve context folding; project memory; skills; MCP servers for the hiring brief, the browser and Vercel; a git lock for shared checkouts
+3. **Monthly token or money spend:** claude max
+4. **Most ambitious thing I've built with AI, link, and where AI broke:** https://github.com/damaru/dhee
+5. **How I get up to speed on an unseen codebase or domain:** 
+ask the llm to use lsp_repo_map, find docs and research.
+6. **Experience with 3D, vision, diffusion, local or open-source models:** yes.
+ - Trulience.com : WebGL Real-Time Avatar (client renderer)
+ - Trulience.com : Unreal Engine based streaming<Select> Real-Time Avatar (server renderer and webrtc client)
 
 ---
 
-## 6. Best project
+## 6. Projects
 
-**TODO(candidate):** one link to your most complete end-to-end project, plus which parts were yours.
+### Dhee - AI Agent
+
+dhee : Terminal-Based AI Agent CLI (Personal Project - AI Assisted)
+
+dhee is a terminal-based AI agent CLI that I designed and built from scratch in Rust (and now being ported to C) https://github.com/damaru/dhee,. It provides a conversational REPL that connects to multiple LLM providers (Anthropic Claude, OpenAI, Google Gemini) and can autonomously read/write/edit files, execute shell commands, browse the web, and navigate code via LSP directly in a project directory. The architecture centers on a modular plugin system — browser automation, git tooling, Python/Node execution, LSP integration, a skills and subagent/fork-exec model for spawning child agents, task orchestration agents, and local on-device inference via an embedded llama.cpp plugin.
+
+Main thing i am proud of is the context management module (medha) that keeps the conversation going without summarizing compaction.
+
+### Trulience client (digital-human avatars - pre ai).
+
+Most complete end-to-end project: https://trulience.com/gallery
+
+- The browser client for Trulience's WebGL digital avatars. It is a multi-module monorepo: a TypeScript engine (event bus, asset loading with encrypted-asset handling, worker messaging), WebGL avatar rendering, Rust/WASM modules, audio and voice pipelines, and an embeddable React SDK.
+- I am the top contributor in the repo, with 2,154 of its commits (the next author has 844).
+- Recent work I committed: adaptive face lighting (per-frame emissive gain), Preview Chats in the floating chat overlay, and chat-message formatting fixes.
+
+### Advance Technology Group - NetAPP - pre ai
+
+- Worked as researcher in NetAPP in the domain of data management. Hold following patents:
+- Selective deduplication : WO US US11169967B2 
+- Logical block replication with deduplication: US US8099571B1 
 
 ---
 
 ## 7. About me
 
-**TODO(candidate):** short intro (2–3 lines).
-
-- Résumé: TODO (public link; same as `resume_url`)
-- LinkedIn: TODO
-- GitHub: TODO
-- Portfolio: TODO (optional)
-- Other projects: TODO (optional)
-- Note: TODO (optional)
+- GitHub: https://github.com/damaru
+- email: damaru@gmail.com
 
 ---
 
