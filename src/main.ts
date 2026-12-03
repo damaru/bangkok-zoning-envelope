@@ -9,11 +9,13 @@ import rules from './rules/bkk-residential-condo.json';
 import type Geometry from 'jsts/org/locationtech/jts/geom/Geometry.js';
 import { pointInRing, findContainingFootprint } from './place/footprint';
 import { checkPlot, signedArea, type Pt } from './compute/normalise';
+import { ruleSource, type Ver } from './rule-source';
 
 type Feat = { type: 'Feature'; properties: Record<string, unknown>; geometry: unknown };
 type FC = { type: 'FeatureCollection'; features: Feat[] };
 
 const R = rules as unknown as RulesFile;
+const VER = (rules as unknown as { verification: Record<string, Ver> }).verification;
 // Serve the MapLibre worker from /public so Vite does not rewrite its URL.
 maplibregl.setWorkerUrl(new URL('/maplibre-gl-worker.mjs', window.location.origin).href);
 // Citypoint Hotel (OSM node 3877687709, geocoded via Nominatim, ODbL). Demo square centred 8 m from the node;
@@ -403,7 +405,7 @@ function render() {
   $('status').textContent = `Plot area ${(res.checklist.length ? '' : '')}${res.sizeClass ? `class ${res.sizeClass}` : 'no size class'}; height cap ${res.heightCap === null ? 'none' : res.heightCap.toFixed(1) + ' m'}`;
   const hidden = hiddenRules();
   const rows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) =>
-    `<tr><td>${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
+    `<tr><td title="${ruleSource(ruleKey(r.ruleId), VER)}">${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
   $('results').innerHTML = `
     <h3>Notes</h3><ul>${res.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
     <h3>Checklist</h3><table class="rules"><tr><th>Rule</th><th>Value</th><th>Numbers</th></tr>${rows}</table>
