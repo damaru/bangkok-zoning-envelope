@@ -1,0 +1,64 @@
+// compute() prototype tests on the mock fixture (tests/fixtures/rules-mock.json). Fixture-only.
+import { describe, it, expect } from 'vitest';
+import { compute } from '../src/compute';
+import type { Input } from '../src/compute/types';
+import rules from './fixtures/rules-mock.json';
+import type { RulesFile } from '../src/compute/rules';
+
+const R = rules as unknown as RulesFile;
+// Rectangle plot 40 m x 30 m, road on the bottom edge (edge 'r'), others side/rear.
+const plot: [number, number][] = [[0, 0], [40, 0], [40, 30], [0, 30]];
+const edges = [
+  { id: 'r', class: 'road' as const, openings: true },
+  { id: 's1', class: 'side' as const, openings: true },
+  { id: 'b', class: 'rear' as const, openings: true },
+  { id: 's2', class: 'side' as const, openings: true },
+];
+const input = (w: number, p = plot): Input => ({
+  plot: p, edges, roadWidth: { value: w, source: 'user' }, buildingType: 'condo', toggles: {},
+});
+
+describe('compute prototype (mock rules)', () => {
+  it('builds two designs for a 12 m road', () => {
+    const res = compute(input(12), R);
+    expect(res.designs.length).toBe(2);
+    expect(res.sizeClass).toBe('large');
+    expect(res.heightCap).not.toBeNull();
+  });
+
+  it('per-floor areas sum to the total for both designs', () => {
+    const res = compute(input(12), R);
+    for (const d of res.designs) {
+      const sum = d.perFloorArea.reduce((s, x) => s + x, 0);
+      expect(Math.abs(sum - d.totalGfa)).toBeLessThan(1);
+      expect(d.perFloorArea.length).toBe(d.floors);
+    }
+  });
+
+  it('checklist rows are unverified, never pass or fail, under mock rules', () => {
+    const res = compute(input(12), R);
+    expect(res.checklist.length).toBeGreaterThan(0);
+    for (const row of res.checklist) expect(row.result).toBe('unverified');
+  });
+
+  it('blocks designs when the road is below the minimum width', () => {
+    const res = compute(input(4), R);
+    expect(res.designs.length).toBe(0);
+    expect(res.checklist[0].result).toBe('fail');
+  });
+
+  it('flags a self-intersecting plot and returns no envelope', () => {
+    const bow: [number, number][] = [[0, 0], [40, 30], [40, 0], [0, 30]];
+    const res = compute(input(12, bow), R);
+    expect(res.envelopes.low).toBeNull();
+    expect(res.designs.length).toBe(0);
+    expect(res.checklist[0].ruleId).toBe('invalid-plot');
+  });
+
+  it('is deterministic: same input gives the same output', () => {
+    const a = compute(input(12), R);
+    const b = compute(input(12), R);
+    expect(a.designs.map((d) => d.totalGfa)).toEqual(b.designs.map((d) => d.totalGfa));
+    expect(a.heightCap).toBe(b.heightCap);
+  });
+});

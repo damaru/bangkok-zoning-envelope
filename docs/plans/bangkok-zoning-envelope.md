@@ -157,3 +157,25 @@ Key types
 Cut order: FAR bonus, parking, second type, Web Worker, visual polish, canal setbacks. Never cut: concave envelope accuracy, real site context, live updates, two designs with checklists.
 
 Next step (not started): implement `envelope.ts` and the L-shape test first, since it is on the critical path, through `/implement` once the candidate confirms.
+
+## Phases
+
+Added after plan v3 sign-off. The candidate asked for a prototype on mock data first, with the verified data update as a later phase.
+
+### Phase 1: prototype on assumed mock data (in progress)
+- Rules come from `src/rules/mock-assumed.json` (copied to `tests/fixtures/rules-mock.json`). Every value is labelled MOCK and `unverified`.
+- Working pipeline: normalise, per-tier envelopes (round-cap buffers), road-plane height cap, size class, two designs (slab-midrise, tower-on-podium), checklist rows.
+- Checklist rows show `unverified` with the mock numbers ("would pass" or "would fail"), never a real pass/fail.
+- Exit: `compute()` runs end to end on the mock file; the tests in `tests/envelope.test.ts` and `tests/compute.test.ts` pass (15 tests); `tsc --noEmit` is clean.
+- Not in Phase 1: frame.ts (plot stays in a local metric frame), real map, OSM data, UI, deploy.
+
+### Phase 2: verified data update (later)
+- Replace the mock values with verified clauses from the research run (plan req 1-3, 9-13, 20, and the target list). Each value gets `status: verified` with its clause, Thai quote and URL.
+- Move production values into `src/rules/bkk-residential-condo.json`. Keep tests on fixtures; add a check that the production file passes `scripts/check-rules.ts`.
+- Set the band thresholds, inclusivity and `bandScope` from the verified clauses.
+- Replace the placeholder `minRoadWidthToBuild`, size-class widths and frontage rules with verified values.
+- Add the demo site (OSM extract in `docs/data/`, with licence and attribution) and wire frame.ts so real lng/lat plots compute in UTM 47N.
+- Exit: every production parameter is `verified` or shown as `unverified` in the UI; the checklist can show real pass/fail only for verified rules; tests still pass.
+
+### Phase 3: map, UI and release
+- Items t17 to t25 of the bangkok-impl todo list (map, Overpass, drawing, state, 3D layers, panels, perf pass, optional second type, deploy).

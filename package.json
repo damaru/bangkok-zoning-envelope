@@ -1,0 +1,23 @@
+{
+  "name": "bangkok-zoning-envelope",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "check-rules": "tsx scripts/check-rules.ts"
+  },
+  "dependencies": {
+    "jsts": "^2.12.1",
+    "proj4": "^2.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/proj4": "^2.5.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

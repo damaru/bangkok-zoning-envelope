@@ -1,0 +1,25 @@
+{
+  "_status": "MOCK: assumed values for the prototype only. NOT verified. Do not present as facts.",
+  "source": "MOCK (assumed for prototype; replace in Phase 2 with verified clauses)",
+  "status": "unverified",
+  "bands": { "mid": 9, "highrise": 23, "inclusive": ">=", "bandScope": "building" },
+  "far": 2.5,
+  "osr": 0.3,
+  "openSpaceMinShare": 0.2,
+  "floorHeight": 3.2,
+  "podiumFloors": 3,
+  "towerInset": 3,
+  "setbackBase": {
+    "road":     { "low": 3.0, "mid": 4.0, "highrise": 6.0 },
+    "side":     { "low": 1.5, "mid": 2.5, "highrise": 4.0 },
+    "rear":     { "low": 1.5, "mid": 2.5, "highrise": 4.0 },
+    "waterway": { "low": 3.0, "mid": 3.0, "highrise": 3.0 }
+  },
+  "openingsExtra": 1.0,
+  "roadPlane": { "slope": 2.0, "datum": 0, "frontage": "widest" },
+  "minRoadWidthToBuild": 6,
+  "sizeClasses": [
+    { "id": "ordinary", "minRoadWidth": 6 },
+    { "id": "large", "minRoadWidth": 12 }
+  ]
+}
