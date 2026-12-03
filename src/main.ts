@@ -430,11 +430,16 @@ function render() {
   renderDesigns(res);
 }
 
+// Row tint follows the numbers' would-pass / would-fail outcome only, not a verified verdict.
+function rowCls(numbers: string): string {
+  return numbers.endsWith('would pass') ? 'row-pass' : numbers.endsWith('would fail') ? 'row-fail' : '';
+}
+
 // Notes, checklist rows and setback rows. Called from render() and from every design selection.
 function renderResults(res: Result) {
   const hidden = hiddenRules();
   const rows = res.checklist.filter((r) => !hidden.has(ruleKey(r.ruleId))).map((r) =>
-    `<tr><td title="${ruleSource(ruleKey(r.ruleId), VER)}">${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
+    `<tr class="${rowCls(r.numbers)}"><td title="${ruleSource(ruleKey(r.ruleId), VER)}">${r.label ?? r.ruleId}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
   $('results').innerHTML = `
     <h3>Notes</h3><ul>${res.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
     <h3>Checklist</h3><table class="rules"><tr><th>Rule</th><th>Value</th><th>Numbers</th></tr>${rows}${setbackRows(res)}</table>
@@ -450,7 +455,7 @@ function selectDesign(id: string | null) {
 
 function designCard(d: Design, res: Result): string {
   const chk = res.checklist.filter((r) => r.ruleId.startsWith(`${d.id}:`)).map((r) =>
-    `<tr><td>${r.label}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
+    `<tr class="${rowCls(r.numbers)}"><td>${r.label}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
   return `<div class="card dcard" data-d="${d.id}">
     <div class="dt">${d.id}</div>
     <div class="ds">${d.band} · ${d.floors} floors · GFA ${d.totalGfa.toFixed(0)} m²</div>
@@ -650,7 +655,7 @@ $('designSel').addEventListener('change', (e: Event) => {
   selectDesign((e.target as HTMLSelectElement).value);
 });
 
-// Side panel resize: drag the grip on the inner edge; width kept within 240-520 px, map fills the rest.
+// Side panel resize: drag the grip on the inner edge; width kept within 240 px and 50vw, map fills the rest.
 function wireGrip(id: string, side: 'left' | 'right') {
   const g = $(id);
   g.addEventListener('pointerdown', (e: PointerEvent) => {
@@ -659,7 +664,7 @@ function wireGrip(id: string, side: 'left' | 'right') {
     g.setPointerCapture(e.pointerId);
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - x0;
-      const w = Math.min(520, Math.max(240, side === 'left' ? w0 + dx : w0 - dx));
+      const w = Math.max(240, Math.min(window.innerWidth * 0.5, side === 'left' ? w0 + dx : w0 - dx));
       document.documentElement.style.setProperty(side === 'left' ? '--left-w' : '--right-w', `${w}px`);
     };
     g.addEventListener('pointermove', move);
