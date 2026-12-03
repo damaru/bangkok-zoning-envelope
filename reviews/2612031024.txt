@@ -1,0 +1,12 @@
+Review t7 (centreline baseline, plan req 9/11, tests 36/37)
+
+BLOCKING: none
+
+NON-BLOCKING:
+1. src/compute/checklist.ts:16 - the checklist rows hard-code baseline 'property_line'. They should take it from r.baseline.road, so the report shows the baseline that was actually used (req 11).
+2. No compute()-level test for a road_centreline baseline. Nothing checks that index.ts:50 passes W (setbackFor defaults W=0, so a missing W would pass the setbackFor unit tests unnoticed). Add one compute.test case with baseline.road='road_centreline' that checks the envelope grows compared with property_line.
+3. setbacks.ts:6 - W defaults to 0. Make it required so a caller cannot silently leave it out.
+4. setbacks.test.ts test 36 first case: with fixture mid=4 and W=12 the result clamps to 0, so it does not really test "rule - W/2". The third case covers that. Rename the test or use a rule > W/2.
+5. openings with the centreline baseline: the clamp can absorb openingsExtra (on - off = 0). That case is untested and undocumented.
+
+Verified: formula is correct (max(0, rule - W/2), road only). index.ts passes W for every edge. vitest 25/25 pass (envelope, compute, perf, setbacks). tsc is clean.
