@@ -322,10 +322,15 @@ function inZone(ll: [number, number][]): boolean {
   return ll.every(([x, y]) => x >= ZONE.minLng && x <= ZONE.maxLng && y >= ZONE.minLat && y <= ZONE.maxLat);
 }
 
+function ruleToggles(): Record<string, boolean> {
+  return Object.fromEntries(Object.keys(RULE_GROUPS).map((k) => [k, ($(`tg-${k}`) as HTMLInputElement).checked]));
+}
+
 function hiddenRules(): Set<string> {
   const s = new Set<string>();
+  const tg = ruleToggles();
   for (const k of Object.keys(RULE_GROUPS)) {
-    if (!($(`tg-${k}`) as HTMLInputElement).checked) RULE_GROUPS[k].forEach((id) => s.add(id));
+    if (!tg[k]) RULE_GROUPS[k].forEach((id) => s.add(id));
   }
   return s;
 }
@@ -373,7 +378,7 @@ function buildInput(): Input | null {
     edges,
     roadWidth: { value: Number(rowInput.value) || 0, source: widthSource() },
     buildingType: buildingType(),
-    toggles: {},
+    toggles: ruleToggles(),
     ...(floorsInput.value.trim() !== '' && Number.isFinite(fl) && fl >= 1 ? { maxFloors: Math.floor(fl) } : {}),
   };
 }

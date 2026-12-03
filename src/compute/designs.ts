@@ -53,9 +53,10 @@ function fitArea(g: Geometry, target: number): Geometry | null {
 }
 
 // Largest total GFA a design with this ground footprint may have: FAR, and OSR (open space >= osr x GFA).
-export function designGfaCap(groundFootprint: number, plotArea: number, r: RulesFile): number {
-  const far = maxGfaFar(plotArea, r);
-  if (!(r.osr > 0) || !Number.isFinite(r.osr)) return far;
+// useFar / useOsr false (user switched the rule off) drop that cap.
+export function designGfaCap(groundFootprint: number, plotArea: number, r: RulesFile, useFar = true, useOsr = true): number {
+  const far = useFar ? maxGfaFar(plotArea, r) : Infinity;
+  if (!useOsr || !(r.osr > 0) || !Number.isFinite(r.osr)) return far;
   const cap = Math.min(far, openSpace(plotArea, groundFootprint) / r.osr);
   return Number.isNaN(cap) ? far : cap;
 }
@@ -138,6 +139,7 @@ function settle(kind: Kind, tier: Tier, floors: number, envelopes: Record<Tier, 
 // slab-midrise: floors of one footprint up to the height cap.
 // tower-on-podium: podium floors on the band envelope, tower floors on an inset envelope.
 // capFn applies the GFA/FAR/OSR caps per design; returned designs are capped and banded by their real height.
+// plotArea undefined = no open-space-share footprint cap (used when OSR is switched off).
 export function buildDesigns(
   envelopes: Record<Tier, Geometry | null>,
   heightCap: number,
@@ -151,6 +153,10 @@ export function buildDesigns(
   const notes: string[] = [];
   const capFloors = Math.floor(heightCap / r.floorHeight);
   const maxFloors = userMax !== undefined && Number.isFinite(userMax) ? Math.min(capFloors, Math.floor(userMax)) : capFloors;
+  if (!Number.isFinite(maxFloors)) {
+    notes.push('no design built: no height limit and no maxFloors; set maxFloors');
+    return { designs, footprints, notes };
+  }
   if (maxFloors < 1) {
     notes.push('no design built: height cap or maxFloors allows no floor');
     return { designs, footprints, notes };

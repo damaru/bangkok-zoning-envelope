@@ -25,9 +25,10 @@ describe('compute prototype (mock rules)', () => {
     expect(res.plotArea).toBeCloseTo(1200, 6);
   });
 
-  it('builds two designs for a 12 m road', () => {
+  it('12 m road: the tower collapses to the podium (E3), so the slab is shown alone with the note', () => {
     const res = compute(input(12), R);
-    expect(res.designs.length).toBe(2);
+    expect(res.designs.map((d) => d.id)).toEqual(['slab-midrise']);
+    expect(res.notes.some((n) => /Tower-on-podium needs more than 3 floors/.test(n))).toBe(true);
     expect(res.sizeClass).toBe('large');
     expect(res.heightCap).not.toBeNull();
   });

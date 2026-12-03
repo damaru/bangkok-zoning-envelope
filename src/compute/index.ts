@@ -48,6 +48,10 @@ const emptyResult = (notes: string[], rows: ChecklistRow[] = []): Result => ({
 
 export function compute(input: Input, r0: RulesFile): Result {
   const notes = ['PROTOTYPE: mock rules (assumed, not verified). Do not show as facts.'];
+  const on = (k: string) => input.toggles?.[k] !== false;
+  for (const [k, label] of [['far', 'FAR cap'], ['osr', 'OSR cap'], ['height', 'Height cap'], ['size', 'Size-class cap']] as const) {
+    if (!on(k)) notes.push(`${label} switched off by the user`);
+  }
   const tid: BuildingTypeId = Object.hasOwn(BUILDING_TYPES, input.buildingType) ? input.buildingType as BuildingTypeId : 'condo';
   const r = typeRules(r0, tid);
   const pts: Pt[] = input.plot.map((p) => [p[0], p[1]] as Pt);
@@ -98,12 +102,13 @@ export function compute(input: Input, r0: RulesFile): Result {
     ]);
   }
   const dist = Math.min(...roadSegs.map((s) => DistanceOp.distance(env0, s)));
-  let heightCap = r.roadPlane.slope * (W + dist) + r.roadPlane.datum;
+  let heightCap = on('height') ? r.roadPlane.slope * (W + dist) + r.roadPlane.datum : Infinity;
   const acc = highRiseAccess(frontageLength, W, plotArea, r);
   if (acc && !acc.ok) {
     heightCap = Math.min(heightCap, r.bands.highrise - 0.01);
     notes.push(`High-rise access test failed (MR33 ข้อ ๒, unverified): height capped below ${r.bands.highrise} m`);
   }
+  const hCap: number | null = Number.isFinite(heightCap) ? heightCap : null;
 
   // size class
   const sc = sizeClassFor(W, frontageLength, r);
@@ -112,11 +117,11 @@ export function compute(input: Input, r0: RulesFile): Result {
     return { ...emptyResult([...notes, `Road width ${W} m is below the minimum ${r.minRoadWidthToBuild} m`], [
       { ruleId: 'road-width', label: 'Minimum road width', result: 'fail',
         numbers: `${W} m vs ${r.minRoadWidthToBuild} m`, baseline: 'property_line', sourceId: 'MOCK' },
-    ]), heightCap, sizeClass: null, envelopes: envelopes as Result['envelopes'], plotArea, frontageLength };
+    ]), heightCap: hCap, sizeClass: null, envelopes: envelopes as Result['envelopes'], plotArea, frontageLength };
   }
 
-  const capFn = (d: Design) => capDesign(d, { maxGfa: Math.min(designGfaCap(d.groundFootprint, plotArea, r), sc?.maxGfa ?? Infinity) });
-  const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r, input.maxFloors, capFn, plotArea);
+  const capFn = (d: Design) => capDesign(d, { maxGfa: Math.min(designGfaCap(d.groundFootprint, plotArea, r, on('far'), on('osr')), on('size') ? sc?.maxGfa ?? Infinity : Infinity) });
+  const built = buildDesigns(envelopes as Result['envelopes'], heightCap, r, input.maxFloors, capFn, on('osr') ? plotArea : undefined);
   notes.push(...built.notes);
   const designs = built.designs;
   const lbe = r.lowBuildingExemption;
@@ -125,7 +130,7 @@ export function compute(input: Input, r0: RulesFile): Result {
   }
   const checklist: ChecklistRow[] = [];
   for (const d of designs) {
-    const rows = designChecklist(d, plotArea, heightCap, sizeClass, r);
+    const rows = designChecklist(d, plotArea, hCap, sizeClass, r);
     const extra = typeRows(tid, d, plotArea);
     checklist.push(...[...rows, ...extra].map((row) => ({ ...row, ruleId: `${d.id}:${row.ruleId}` })));
     d.coverage = d.groundFootprint / plotArea;
@@ -137,5 +142,5 @@ export function compute(input: Input, r0: RulesFile): Result {
       numbers: `frontage ${acc.frontage.toFixed(1)} m vs ${acc.minFrontage} m; road ${acc.width} m vs ${acc.minWidth} m: ${word} (rule unverified)`,
       baseline: 'property_line', sourceId: 'MR33' });
   }
-  return { envelopes: envelopes as Result['envelopes'], heightCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
+  return { envelopes: envelopes as Result['envelopes'], heightCap: hCap, sizeClass, plotArea, frontageLength, designs, checklist, notes };
 }

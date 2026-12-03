@@ -35,9 +35,10 @@ describe('building types', () => {
   // (MR55 ข้อ ๓๓): footprint <= 2500 / 1.3 = 1923 m2, not the full 2162 m2 envelope. With that footprint,
   // 3 floors (5769 m2, 9.6 m, mid) meet OSR (open 577 m2 >= 0.1 x 5769). Expectation changed from
   // 1 floor / low / 2162 m2 to 3 floors / mid / 5769 m2.
-  it('condo values after the R2 openings fix, E1 re-banding and R3 footprint cap: height cap 22 m, two designs of 3 floors on the mid envelope', () => {
+  it('condo values after the R2 openings fix, E1 re-banding and R3 footprint cap: height cap 22 m, one slab of 3 floors on the mid envelope (E3: tower collapses to the podium, so it is not shown)', () => {
     expect(condo.heightCap).toBe(22);
-    expect(condo.designs.map((d) => d.id)).toEqual(['slab-midrise', 'tower-on-podium']);
+    expect(condo.designs.map((d) => d.id)).toEqual(['slab-midrise']);
+    expect(condo.notes.some((n) => /Tower-on-podium needs more than 3 floors/.test(n))).toBe(true);
     for (const d of condo.designs) {
       expect(d.floors).toBe(3);
       expect(d.band).toBe('mid');
@@ -61,13 +62,13 @@ describe('building types', () => {
 
   it('hotel adds an unverified max-height row', () => {
     const rows = run('hotel').checklist.filter((c) => c.ruleId.endsWith('hotel-max-height'));
-    expect(rows.length).toBe(2);
+    expect(rows.length).toBe(1);
     for (const row of rows) expect(row.result).toBe('unverified');
   });
 
   it('utility adds an unverified FAR cap row', () => {
     const rows = run('utility').checklist.filter((c) => c.ruleId.endsWith('utility-far-cap'));
-    expect(rows.length).toBe(2);
+    expect(rows.length).toBe(1);
     for (const row of rows) expect(row.result).toBe('unverified');
   });
 
