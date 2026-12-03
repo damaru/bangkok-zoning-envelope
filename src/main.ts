@@ -416,7 +416,7 @@ function render() {
 function designCard(d: Design, res: Result): string {
   const chk = res.checklist.filter((r) => r.ruleId.startsWith(`${d.id}:`)).map((r) =>
     `<tr><td>${r.label}</td><td class="${r.result}">${r.result}</td><td>${r.numbers}</td></tr>`).join('');
-  return `<div class="card dcard${d.id === selId ? ' sel' : ''}" data-d="${d.id}">
+  return `<div class="card dcard" data-d="${d.id}">
     <div class="dt">${d.id}</div>
     <div class="ds">${d.band} · ${d.floors} floors · GFA ${d.totalGfa.toFixed(0)} m²</div>
     <div class="dm">Coverage ${(d.coverage * 100).toFixed(0)}% · Open space ${d.openSpace.toFixed(0)} m²</div>
@@ -429,8 +429,8 @@ function renderDesigns(res: Result) {
   selId = cur ? cur.id : null;
   $('designSel').innerHTML = res.designs.map((d) =>
     `<option value="${d.id}"${d.id === selId ? ' selected' : ''}>${d.id}</option>`).join('');
-  $('designs').innerHTML = res.designs.length
-    ? res.designs.map((d) => designCard(d, res)).join('')
+  $('designs').innerHTML = cur
+    ? designCard(cur, res)
     : '<div class="ds">No concept design fits the rules.</div>';
   drawDesign(res, cur);
   renderFloors(res, cur);
