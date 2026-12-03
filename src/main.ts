@@ -426,7 +426,7 @@ function renderDesigns(res: Result) {
   const cur = res.designs.find((d) => d.id === selId) ?? res.designs[0];
   selId = cur ? cur.id : null;
   $('designSel').innerHTML = res.designs.map((d) =>
-    `<button type="button" data-d="${d.id}" aria-pressed="${d.id === selId}">${d.id}</button>`).join('');
+    `<option value="${d.id}"${d.id === selId ? ' selected' : ''}>${d.id}</option>`).join('');
   $('designs').innerHTML = res.designs.length
     ? res.designs.map((d) => designCard(d, res)).join('')
     : '<div class="ds">No concept design fits the rules.</div>';
@@ -611,7 +611,11 @@ const pickDesign = (e: Event) => {
   renderDesigns(last);
 };
 $('designs').addEventListener('click', pickDesign);
-$('designSel').addEventListener('click', pickDesign);
+$('designSel').addEventListener('change', (e: Event) => {
+  if (!last) return;
+  selId = (e.target as HTMLSelectElement).value;
+  renderDesigns(last);
+});
 
 for (const k of Object.keys(LAYER_GROUPS)) {
   $(k).addEventListener('change', () => {
