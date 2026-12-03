@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsx scripts/check-rules.ts src/rules/bkk-residential-condo.json && tsc --noEmit && vite build",
     "dev": "vite",
     "check-rules": "tsx scripts/check-rules.ts"
   },

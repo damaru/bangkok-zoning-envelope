@@ -143,6 +143,7 @@
     },
     "setbackBase.road": {
       "status": "verified",
+      "clause": "MR55 ข้อ ๔๑ (see roadSetbackMr55)",
       "note": "superseded by roadSetbackMr55 (width-based); tier values kept only as fallback"
     }
   },

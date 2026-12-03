@@ -142,8 +142,8 @@
       "clause": "MR55 ข้อ ๔๑ (under 10 m: 6 m from centre line; 10–20 m: 1/10 of width from boundary; over 20 m: 2 m). Boundary inclusivity at exactly 10 m and 20 m unconfirmed (open item c)"
     },
     "setbackBase.road": {
-      "status": "verified",
-      "note": "superseded by roadSetbackMr55 (width-based); tier values kept only as fallback"
+      "status": "unverified",
+      "note": "superseded by roadSetbackMr55 (width-based); tier values kept only as fallback; no clause cited"
     }
   },
   "baseline": {

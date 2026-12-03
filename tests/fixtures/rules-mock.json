@@ -22,5 +22,18 @@
   "sizeClasses": [
     { "id": "ordinary", "minRoadWidth": 6 },
     { "id": "large", "minRoadWidth": 12 }
-  ]
+  ],
+  "verification": {
+    "far": { "status": "unverified", "note": "MOCK assumed value" },
+    "osr": { "status": "unverified", "note": "MOCK assumed value" },
+    "openSpaceMinShare": { "status": "unverified", "note": "MOCK assumed value" },
+    "floorHeight": { "status": "unverified", "note": "MOCK assumed value" },
+    "podiumFloors": { "status": "unverified", "note": "MOCK assumed value" },
+    "towerInset": { "status": "unverified", "note": "MOCK assumed value" },
+    "openingsExtra": { "status": "unverified", "note": "MOCK assumed value" },
+    "setbackBase": { "status": "unverified", "note": "MOCK assumed value" },
+    "roadPlane": { "status": "unverified", "note": "MOCK assumed value" },
+    "sizeClasses": { "status": "unverified", "note": "MOCK assumed value" },
+    "bands": { "status": "unverified", "note": "MOCK assumed value" }
+  }
 }
